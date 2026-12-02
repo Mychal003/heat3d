@@ -5,9 +5,9 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def find_exe(version: str) -> Path:
-    """Szuka build/bin/heat_vX (Linux) albo build/bin/Release/heat_vX.exe (Windows, VS)."""
-    name = f"heat_{version}"
+def find_exe(version: str, prefix: str = "heat_") -> Path:
+    """Szuka build/bin/<prefix><version> (Linux) albo build/bin/Release/<...>.exe (Windows, VS)."""
+    name = f"{prefix}{version}"
     candidates = [
         ROOT / "build" / "bin" / "Release" / f"{name}.exe",
         ROOT / "build" / "bin" / f"{name}.exe",

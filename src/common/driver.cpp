@@ -3,9 +3,11 @@
 #include <algorithm>
 #include <cstdio>
 #include <fstream>
+#include <string>
 #include <vector>
 
 #include "problem.hpp"
+#include "reference.hpp"
 #include "timer.hpp"
 
 namespace {
@@ -45,7 +47,7 @@ int run_main(const char* version, int argc, char** argv, SimFn sim) {
 
     Grid u(n), tmp(n);  // obie tablice startują wyzerowane, więc brzegi = 0
 
-    std::vector<double> times, transfers;
+    std::vector<double> times, transfers, computes;
     SimResult last;
     for (int rep = 0; rep < p.warmup + p.reps; ++rep) {
         init_sine(u);  // każde powtórzenie startuje od tego samego stanu
@@ -60,6 +62,7 @@ int run_main(const char* version, int argc, char** argv, SimFn sim) {
         if (measured) {
             times.push_back(wall);
             transfers.push_back(last.transfer_s);
+            computes.push_back(last.compute_s);
         }
     }
 
@@ -77,7 +80,19 @@ int run_main(const char* version, int argc, char** argv, SimFn sim) {
     std::printf("czas na krok:   %.3f ms\n", t_med / p.steps * 1e3);
     std::printf("wydajnosc:      %.1f MLUPS\n", mlups);
     std::printf("przepustowosc:  %.2f GB/s (efektywna, 8 B/punkt)\n", gbs);
-    std::printf("watki CPU:      %d\n", last.threads);
+    if (last.threads > 0)
+        std::printf("watki CPU:      %d\n", last.threads);
+    else
+        std::printf("liczy:          GPU\n");
+
+    // [od v3] Wersje GPU: osobno czas samych obliczeń (bez przesyłania danych CPU<->GPU).
+    const double tr_med = median(transfers);
+    if (tr_med > 0) {
+        const double c_med = median(computes);
+        std::printf("\nw tym transfery CPU<->GPU: %.4f s (%.0f%% czasu)\n", tr_med, 100.0 * tr_med / t_med);
+        std::printf("same obliczenia:           %.4f s -> %.1f MLUPS, %.2f GB/s (efektywna)\n", c_med,
+                    updates / c_med / 1e6, updates * 8.0 / c_med / 1e9);
+    }
 
     // --- Sprawdzenie poprawności ---
     double err_disc = -1, err_cont = -1;
@@ -98,6 +113,22 @@ int run_main(const char* version, int argc, char** argv, SimFn sim) {
         if (!ok) return 2;
     }
 
+    // --- [od v1] Porównanie z wersją wzorcową (v0), punkt po punkcie ---
+    if (p.check_ref) {
+        Grid ru(n), rtmp(n);
+        init_sine(ru);
+        reference_simulate(ru, rtmp, p.steps, p.r);
+        ErrorStats er = compare_grids(u, ru);
+        std::printf("\nPOROWNANIE Z v0 (wzorzec)\n");
+        std::printf("  max |roznica| = %.3e, rel L2 = %.3e\n", er.max_abs, er.rel_l2);
+        if (er.max_abs == 0.0)
+            std::printf("  WYNIK: identyczny bit w bit z v0\n");
+        else
+            std::printf("  WYNIK: %s\n", er.rel_l2 < 1e-5 ? "OK (roznice na poziomie zaokraglen float)"
+                                                         : "BLAD – wynik rozni sie od v0!");
+        if (er.rel_l2 >= 1e-5) return 3;
+    }
+
     // --- CSV ---
     if (!p.csv.empty()) {
         bool header = !file_exists(p.csv);
@@ -110,7 +141,10 @@ int run_main(const char* version, int argc, char** argv, SimFn sim) {
             f << "version,machine,n,steps,r,threads,reps,time_median_s,time_min_s,"
                  "transfer_median_s,ms_per_step,mlups,gbs_effective,mem_mb,"
                  "err_discrete_rel_l2,err_analytic_rel_l2\n";
-        f << version << ',' << p.machine << ',' << n << ',' << p.steps << ',' << p.r << ','
+        // [od v2b] parametr bloku dopisywany do etykiety wersji, np. v2b[by=16]
+        std::string label = version;
+        if (p.block > 0) label += "[by=" + std::to_string(p.block) + "]";
+        f << label << ',' << p.machine << ',' << n << ',' << p.steps << ',' << p.r << ','
           << last.threads << ',' << p.reps << ',' << t_med << ',' << t_min << ','
           << median(transfers) << ',' << t_med / p.steps * 1e3 << ',' << mlups << ',' << gbs
           << ',' << mem_mb << ',' << err_disc << ',' << err_cont << '\n';

@@ -11,6 +11,8 @@ struct Params {
     int warmup = 1;       // powtórzenia „na rozgrzewkę”, nie wchodzą do wyników
     int threads = 0;      // liczba wątków CPU (0 = domyślna; v0 ignoruje)
     bool verify = true;   // czy sprawdzać poprawność po obliczeniach
+    bool check_ref = false; // [od v1] porównaj wynik z implementacją wzorcową (v0)
+    int block = 0;        // [od v2b] wysokość bloku w osi y (0 = domyślna wersji); trafia do etykiety wersji w CSV
     std::string csv;      // plik CSV, do którego dopisujemy wynik (puste = nie zapisuj)
     std::string machine;  // etykieta komputera w CSV
 };

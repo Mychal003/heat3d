@@ -11,9 +11,11 @@ stencil 7-punktowy), w kolejnych wersjach od sekwencyjnej do hybrydowej CPU+GPU.
 | Wersja | Opis | Stan |
 |---|---|---|
 | v0 | sekwencyjna, jeden rdzeń (wzorzec poprawności) | ✅ |
-| v1 | CPU, OpenMP | |
-| v2 | CPU, cache + wektoryzacja | |
-| v3 | GPU, podstawowa | |
+| v1 | CPU, OpenMP | ✅ |
+| v1b | CPU, OpenMP + lokalne kopie parametrów (naprawa narzutu MSVC) | ✅ |
+| v2a | CPU, OpenMP + wektoryzacja (SSE2 / AVX2) | ✅ |
+| v2b | CPU, v2a (AVX2) + blokowanie pod cache w osi y | ✅ |
+| v3 | GPU, podstawowa (każdy wątek liczy jeden punkt) | ✅ |
 | v4 | GPU, pamięć współdzielona | |
 | v5 | CPU+GPU, wymiana brzegów po każdym kroku | |
 | v6 | CPU+GPU, wymiana brzegów w tle | |
@@ -24,8 +26,11 @@ Notatki z każdej iteracji (pomiary, profilowanie, wnioski, decyzje): [`docs/ite
 ## Struktura
 
 ```
+src/bench/      benchmarki sprzętu (STREAM – przepustowość RAM)
+src/common_gpu/  narzędzia CUDA (sprawdzanie błędów, pomiar czasu na GPU)
+colab/          notatnik Google Colab do testów poprawności wersji GPU
 src/common/     wspólny kod: siatka, parametry, warunek początkowy, weryfikacja, pomiar czasu, CSV
-src/v0_seq/     kolejne wersje – każda w osobnym katalogu, poprzednie zostają bez zmian
+src/v0_seq/ …   kolejne wersje – każda w osobnym katalogu, poprzednie zostają bez zmian
 docs/iteracje/  notatki z iteracji (SZABLON.md + v0.md, v1.md, ...)
 profiling/      wyniki profilowania (zrzuty ekranu, eksporty CSV) dla każdej wersji
 scripts/        skrypty Pythona: test zbieżności, serie pomiarów
@@ -50,6 +55,8 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ```
 
+Wersje GPU (v3+) budują się tylko, gdy zainstalowany jest CUDA Toolkit – bez niego CMake je pomija.
+
 ## Uruchamianie
 
 ```
@@ -65,7 +72,11 @@ Skrypty (Python 3, tylko biblioteka standardowa):
 ```
 python scripts/convergence.py v0                          # test zbieżności ~dx^2
 python scripts/run_series.py v0 --sizes 64 128 256 --steps 50
+python scripts/run_series.py v1 --sizes 512 --threads 1 2 4 8 16   # skalowanie
+python scripts/profile_vtune.py v1 --n 256 --threads 16             # profil (Intel VTune)
 ```
+
+Porównanie z wersją wzorcową v0 punkt po punkcie: dodaj `--check-ref`.
 
 ## Poprawność
 

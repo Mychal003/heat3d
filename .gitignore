@@ -1,5 +1,5 @@
 # katalogi budowania
-build/
+build*/
 out/
 cmake-build-*/
 

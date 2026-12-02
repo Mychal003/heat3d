@@ -14,6 +14,8 @@ void print_usage(const char* prog) {
         "  --warmup W     powtorzenia na rozgrzewke (domyslnie 1)\n"
         "  --threads T    liczba watkow CPU (0 = domyslna)\n"
         "  --no-verify    pomin sprawdzanie poprawnosci\n"
+        "  --check-ref    porownaj wynik z wersja wzorcowa v0 (punkt po punkcie)\n"
+        "  --block B      [v2b] wysokosc bloku w osi y\n"
         "  --csv PLIK     dopisz wynik do pliku CSV\n"
         "  --machine NAZWA etykieta komputera w CSV\n",
         prog);
@@ -38,6 +40,8 @@ Params parse_args(int argc, char** argv) {
         else if (!std::strcmp(a, "--warmup"))    p.warmup = std::atoi(need_value(i, argc, argv));
         else if (!std::strcmp(a, "--threads"))   p.threads = std::atoi(need_value(i, argc, argv));
         else if (!std::strcmp(a, "--no-verify")) p.verify = false;
+        else if (!std::strcmp(a, "--check-ref")) p.check_ref = true;
+        else if (!std::strcmp(a, "--block"))     p.block = std::atoi(need_value(i, argc, argv));
         else if (!std::strcmp(a, "--csv"))       p.csv = need_value(i, argc, argv);
         else if (!std::strcmp(a, "--machine"))   p.machine = need_value(i, argc, argv);
         else if (!std::strcmp(a, "--help") || !std::strcmp(a, "-h")) { print_usage(argv[0]); std::exit(0); }
