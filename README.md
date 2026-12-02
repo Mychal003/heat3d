@@ -17,8 +17,8 @@ stencil 7-punktowy), w kolejnych wersjach od sekwencyjnej do hybrydowej CPU+GPU.
 | v2b | CPU, v2a (AVX2) + blokowanie pod cache w osi y | ✅ |
 | v3 | GPU, podstawowa (każdy wątek liczy jeden punkt) | ✅ |
 | v4 | GPU, blokowanie 2.5D (pamięć współdzielona + rejestry wzdłuż osi z) | ✅ |
-| v5 | CPU+GPU, wymiana brzegów po każdym kroku (podział wzdłuż z, `--cpu-layers`) | 🔧 pomiary |
-| v6 | CPU+GPU, wymiana brzegów w tle | |
+| v5 | CPU+GPU, wymiana brzegów po każdym kroku (podział wzdłuż z, `--cpu-layers`) | ✅ |
+| v6 | CPU+GPU, wymiana brzegów w tle (3 strumienie CUDA, zdarzenia zamiast synchronizacji co krok) | ✅ |
 | v7 | CPU+GPU, automatyczny podział pracy | |
 
 Notatki z każdej iteracji (pomiary, profilowanie, wnioski, decyzje): [`docs/iteracje/`](docs/iteracje/).
@@ -32,6 +32,7 @@ colab/          notatnik Google Colab do testów poprawności wersji GPU
 src/common/     wspólny kod: siatka, parametry, warunek początkowy, weryfikacja, pomiar czasu, CSV
 src/v0_seq/ …   kolejne wersje – każda w osobnym katalogu, poprzednie zostają bez zmian
 docs/iteracje/  notatki z iteracji (SZABLON.md + v0.md, v1.md, ...)
+tests/          testy bez karty graficznej (test_v6_protocol: protokół v6 z emulatorem strumieni CUDA)
 profiling/      wyniki profilowania (zrzuty ekranu, eksporty CSV) dla każdej wersji
 scripts/        skrypty Pythona: test zbieżności, serie pomiarów
 results/        pliki CSV z pomiarami

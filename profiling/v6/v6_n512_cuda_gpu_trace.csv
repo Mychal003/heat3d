@@ -1,0 +1,85 @@
+Start (ns),Duration (ns),CorrId,GrdX,GrdY,GrdZ,BlkX,BlkY,BlkZ,Reg/Trd,StcSMem (MB),DymSMem (MB),Bytes (MB),Throughput (MB/s),SrcMemKd,DstMemKd,Device,Ctx,GreenCtx,Strm,Name
+819218119,1761193,127,,,,,,,,,,"536,871","304405,807",Device,,NVIDIA GeForce RTX 3060 (0),1,,7,[CUDA memset]
+820981008,1675753,128,,,,,,,,,,"536,871","319975,064",Device,,NVIDIA GeForce RTX 3060 (0),1,,7,[CUDA memset]
+822751544,45597783,129,,,,,,,,,,"504,365","10591,666",Pageable,Device,NVIDIA GeForce RTX 3060 (0),1,,7,[CUDA memcpy Host-to-Device]
+868910631,15200,274,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+868941127,3455793,277,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+868998502,42528,284,,,,,,,,,,"1,049","24655,167",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+869652669,51648,289,,,,,,,,,,"1,049","20301,480",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+872788403,14848,295,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+872811219,3386610,298,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+872847730,48255,305,,,,,,,,,,"1,049","21729,640",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+873035760,54655,312,,,,,,,,,,"1,049","19184,746",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+876204325,14623,319,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+876222116,3387891,322,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+876331811,71071,329,,,,,,,,,,"1,049","14753,464",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+876411938,118846,337,,,,,,,,,,"1,049","8822,718",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+879615223,14719,344,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+879633078,4021802,347,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+879663062,48575,354,,,,,,,,,,"1,049","21585,986",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+879893939,64415,362,,,,,,,,,,"1,049","16278,094",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+883660512,18016,369,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+883681471,3454162,372,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+883765438,66656,379,,,,,,,,,,"1,049","15730,737",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+883841405,82911,387,,,,,,,,,,"1,049","12646,875",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+887141361,14527,394,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+887159185,3746189,397,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+887192304,73535,404,,,,,,,,,,"1,049","14258,536",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+887276111,71903,412,,,,,,,,,,"1,049","14582,546",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+890912414,14719,419,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+890931261,3388658,422,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+890967517,71135,429,,,,,,,,,,"1,049","14739,833",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+891049244,80479,437,,,,,,,,,,"1,049","13028,557",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+894327151,14752,444,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+894345455,3431602,447,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+894406414,66751,454,,,,,,,,,,"1,049","15708,717",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+894482893,68672,462,,,,,,,,,,"1,049","15268,315",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+897784225,14783,469,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+897802912,3991306,472,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+897889183,70015,479,,,,,,,,,,"1,049","14975,762",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+897971806,75615,487,,,,,,,,,,"1,049","13866,369",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+901800234,14752,494,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+901818858,3459313,497,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+901858570,71071,504,,,,,,,,,,"1,049","14753,464",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+901938632,68320,512,,,,,,,,,,"1,049","15348,007",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+905285531,14752,519,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+905303835,3396786,522,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+905347770,69664,529,,,,,,,,,,"1,049","15051,260",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+905427449,69055,537,,,,,,,,,,"1,049","15184,429",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+908707117,14528,544,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+908725325,3387186,547,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+908788588,75487,554,,,,,,,,,,"1,049","13890,486",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+908875275,76479,562,,,,,,,,,,"1,049","13710,131",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+912119327,14944,569,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+912138399,3566767,572,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+912241149,68095,579,,,,,,,,,,"1,049","15398,339",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+912319612,90143,587,,,,,,,,,,"1,049","11631,854",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+915712750,14880,594,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+915731246,3891595,597,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+915795277,75391,604,,,,,,,,,,"1,049","13908,312",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+915882252,73471,612,,,,,,,,,,"1,049","14271,119",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+919629369,14720,619,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+919648057,3442097,622,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+919718456,66559,629,,,,,,,,,,"1,049","15753,806",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+919795927,71743,637,,,,,,,,,,"1,049","14615,052",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+923095690,14496,644,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+923113610,3385586,647,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+923161034,56703,654,,,,,,,,,,"1,049","18491,638",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+923224168,67328,662,,,,,,,,,,"1,049","15573,451",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+926505340,14848,669,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+926523228,3391154,672,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+926580347,57663,679,,,,,,,,,,"1,049","18184,405",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+926646682,73631,687,,,,,,,,,,"1,049","14240,711",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+929920078,14656,694,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+929938190,3607023,697,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+929962381,57344,704,,,,,,,,,,"1,049","18285,068",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+930027853,66207,712,,,,,,,,,,"1,049","15837,692",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+933551645,14528,719,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+933569373,3890955,722,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+933619996,67839,729,,,,,,,,,,"1,049","15456,010",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+933695835,69887,737,,,,,,,,,,"1,049","15003,025",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+937465800,14720,744,16,64,1,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+937483624,3415154,747,16,64,15,32,8,1,28,"0,001","0,000",,,,,NVIDIA GeForce RTX 3060 (0),1,,13,"stencil_v4(const float *, float *, int, float, int, int, int)"
+937517287,58047,754,,,,,,,,,,"1,049","18063,819",Device,Pinned,NVIDIA GeForce RTX 3060 (0),1,,14,[CUDA memcpy Device-to-Host]
+937582918,57312,762,,,,,,,,,,"1,049","18295,554",Pinned,Device,NVIDIA GeForce RTX 3060 (0),1,,15,[CUDA memcpy Host-to-Device]
+940979480,48306995,769,,,,,,,,,,"502,268","10045,358",Device,Pageable,NVIDIA GeForce RTX 3060 (0),1,,7,[CUDA memcpy Device-to-Host]

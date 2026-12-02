@@ -111,6 +111,17 @@ if(CMAKE_CUDA_COMPILER)
         target_compile_options(heat_v5 PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-mavx2>)
     endif()
 
+    # v6 – hybryda z wymianą w tle: protokół src/v6_overlap/overlap_v6.hpp (3 strumienie CUDA, zdarzenia),
+    #      kod CPU z v5 (cpu_slab_v5.cpp) + liczenie pojedynczej warstwy (cpu_layer_v6.cpp).
+    add_executable(heat_v6 src/v6_overlap/v6_overlap.cu src/v5_hybrid/cpu_slab_v5.cpp src/v6_overlap/cpu_layer_v6.cpp)
+    target_include_directories(heat_v6 PRIVATE src/common_gpu src/v4_gpu_25d src/v5_hybrid src/v6_overlap)
+    target_link_libraries(heat_v6 PRIVATE heat_common OpenMP::OpenMP_CXX)
+    if(MSVC)
+        target_compile_options(heat_v6 PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/arch:AVX2>)
+    else()
+        target_compile_options(heat_v6 PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-mavx2>)
+    endif()
+
     # Benchmark przepustowości pamięci karty (STREAM dla GPU) – „sufit” dla wersji GPU
     add_executable(bench_stream_gpu src/bench/stream_gpu.cu)
     target_include_directories(bench_stream_gpu PRIVATE src/common_gpu)
@@ -123,7 +134,7 @@ if(CMAKE_CUDA_COMPILER)
     #   cmake -S . -B build_nofma -G "Visual Studio 17 2022" -A x64 -DHEAT_CUDA_NO_FMA=ON
     option(HEAT_CUDA_NO_FMA "Wersje GPU bez instrukcji FMA (--fmad=false)" OFF)
     if(HEAT_CUDA_NO_FMA)
-        foreach(t heat_v3 heat_v4 heat_v5)
+        foreach(t heat_v3 heat_v4 heat_v5 heat_v6)
             target_compile_options(${t} PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:--fmad=false>)
         endforeach()
         message(STATUS "Wersje GPU budowane z --fmad=false (bez FMA)")
@@ -131,6 +142,18 @@ if(CMAKE_CUDA_COMPILER)
 else()
     message(STATUS "Brak CUDA – wersje GPU (v3+) pominiete")
 endif()
+
+# ---------------------------------------------------------------------------
+# Testy (bez karty graficznej – budują się zawsze)
+# ---------------------------------------------------------------------------
+
+# Test protokołu v6 (wymiana w tle): ten sam kod sterujący co heat_v6, z emulatorem strumieni CUDA.
+add_executable(test_v6_protocol tests/test_v6_protocol.cpp src/v5_hybrid/cpu_slab_v5.cpp src/v6_overlap/cpu_layer_v6.cpp)
+target_include_directories(test_v6_protocol PRIVATE src/common src/v5_hybrid src/v6_overlap)
+target_link_libraries(test_v6_protocol PRIVATE OpenMP::OpenMP_CXX)
+set_target_properties(test_v6_protocol PROPERTIES CXX_STANDARD 20)
+find_package(Threads REQUIRED)
+target_link_libraries(test_v6_protocol PRIVATE Threads::Threads)
 
 # ---------------------------------------------------------------------------
 # Narzędzia pomocnicze
