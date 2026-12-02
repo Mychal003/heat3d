@@ -18,7 +18,7 @@ constexpr int V3_BLOCK_X = 32;
 constexpr int V3_BLOCK_Y = 8;
 
 __global__ void stencil_v3(const float* __restrict__ u, float* __restrict__ un,
-    int n, float r, int z0) {
+                           int n, float r, int z0) {
     const int x = blockIdx.x * blockDim.x + threadIdx.x;
     const int y = blockIdx.y * blockDim.y + threadIdx.y;
     const int z = z0 + blockIdx.z;  // jedna warstwa z na „plaster” siatki bloków
@@ -35,17 +35,17 @@ __global__ void stencil_v3(const float* __restrict__ u, float* __restrict__ un,
     // zaokrągleniem zamiast dwóch), a MSVC na CPU tego nie robi. Różnice ~1e-7 (zaokrąglenia float).
     // Z --fmad=false (opcja CMake HEAT_CUDA_NO_FMA) wynik jest identyczny z v0 – docs/iteracje/v3.md.
     un[i] = u[i] + r * (u[i - 1] + u[i + 1] +
-        u[i - sy] + u[i + sy] +
-        u[i - sz] + u[i + sz] - 6.0f * u[i]);
+                        u[i - sy] + u[i + sy] +
+                        u[i - sz] + u[i + sz] - 6.0f * u[i]);
 }
 
 // Uruchomienie kernela dla warstw z ∈ [z0, z1) – wspólne dla v3 i wersji hybrydowych.
 inline void launch_stencil_v3(const float* d_u, float* d_un, int n, float r, int z0, int z1,
-    cudaStream_t stream = 0) {
+                              cudaStream_t stream = 0) {
     if (z1 <= z0) return;
     dim3 block(V3_BLOCK_X, V3_BLOCK_Y, 1);
     dim3 grid((n + V3_BLOCK_X - 1) / V3_BLOCK_X,
-        (n + V3_BLOCK_Y - 1) / V3_BLOCK_Y,
-        z1 - z0);
-    stencil_v3 << <grid, block, 0, stream >> > (d_u, d_un, n, r, z0);
+              (n + V3_BLOCK_Y - 1) / V3_BLOCK_Y,
+              z1 - z0);
+    stencil_v3<<<grid, block, 0, stream>>>(d_u, d_un, n, r, z0);
 }

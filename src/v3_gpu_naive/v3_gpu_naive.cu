@@ -10,8 +10,10 @@
 //              krokami czasu zamieniamy tylko wskaźniki dwóch tablic na karcie (jak w FDTD3d [7]),
 //              bo przesyłanie przez PCIe jest wolne (Harris [5]),
 //           3. osobny pomiar czasu obliczeń i transferów (zdarzenia CUDA).
-// DLACZEGO WYNIK SIĘ NIE ZMIENIA:
-//           ten sam wzór i ta sama kolejność działań dla każdego punktu co w v0.
+// POPRAWNOŚĆ:
+//           ten sam wzór i ta sama kolejność działań dla każdego punktu co w v0. Różnice względem v0
+//           ~1e-7 pochodzą z instrukcji FMA, których nvcc używa domyślnie (MSVC na CPU nie);
+//           z --fmad=false wynik jest identyczny bit w bit (sprawdzone, docs/iteracje/v3.md).
 // WYNIK:    docs/iteracje/v3.md
 
 #include <utility>

@@ -144,6 +144,8 @@ int run_main(const char* version, int argc, char** argv, SimFn sim) {
         // [od v2b] parametr bloku dopisywany do etykiety wersji, np. v2b[by=16]
         std::string label = version;
         if (p.block > 0) label += "[by=" + std::to_string(p.block) + "]";
+        // [od v4] długość odcinka osi z, np. v4[bz=64]
+        if (p.zchunk > 0) label += "[bz=" + std::to_string(p.zchunk) + "]";
         f << label << ',' << p.machine << ',' << n << ',' << p.steps << ',' << p.r << ','
           << last.threads << ',' << p.reps << ',' << t_med << ',' << t_min << ','
           << median(transfers) << ',' << t_med / p.steps * 1e3 << ',' << mlups << ',' << gbs

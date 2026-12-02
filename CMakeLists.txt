@@ -95,12 +95,26 @@ if(CMAKE_CUDA_COMPILER)
     target_include_directories(heat_v3 PRIVATE src/common_gpu src/v3_gpu_naive)
     target_link_libraries(heat_v3 PRIVATE heat_common)
 
+    # v4 – GPU, blokowanie 2.5D (kafelek 2D przesuwany wzdłuż z; parametr --zchunk)
+    add_executable(heat_v4 src/v4_gpu_25d/v4_gpu_25d.cu)
+    target_include_directories(heat_v4 PRIVATE src/common_gpu src/v4_gpu_25d)
+    target_link_libraries(heat_v4 PRIVATE heat_common)
+
+    # Benchmark przepustowości pamięci karty (STREAM dla GPU) – „sufit” dla wersji GPU
+    add_executable(bench_stream_gpu src/bench/stream_gpu.cu)
+    target_include_directories(bench_stream_gpu PRIVATE src/common_gpu)
+    if(MSVC)
+        target_compile_definitions(bench_stream_gpu PRIVATE _CRT_SECURE_NO_WARNINGS)
+    endif()
+
     # Eksperyment z notatki v3: bez łączenia mnożenia i dodawania w FMA wynik GPU jest identyczny
     # bit w bit z v0. Tylko do testu poprawności – domyślnie WYŁĄCZONE (FMA jest dokładniejsze).
     #   cmake -S . -B build_nofma -G "Visual Studio 17 2022" -A x64 -DHEAT_CUDA_NO_FMA=ON
     option(HEAT_CUDA_NO_FMA "Wersje GPU bez instrukcji FMA (--fmad=false)" OFF)
     if(HEAT_CUDA_NO_FMA)
-        target_compile_options(heat_v3 PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:--fmad=false>)
+        foreach(t heat_v3 heat_v4)
+            target_compile_options(${t} PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:--fmad=false>)
+        endforeach()
         message(STATUS "Wersje GPU budowane z --fmad=false (bez FMA)")
     endif()
 else()

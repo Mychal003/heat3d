@@ -16,7 +16,7 @@ stencil 7-punktowy), w kolejnych wersjach od sekwencyjnej do hybrydowej CPU+GPU.
 | v2a | CPU, OpenMP + wektoryzacja (SSE2 / AVX2) | ✅ |
 | v2b | CPU, v2a (AVX2) + blokowanie pod cache w osi y | ✅ |
 | v3 | GPU, podstawowa (każdy wątek liczy jeden punkt) | ✅ |
-| v4 | GPU, pamięć współdzielona | |
+| v4 | GPU, blokowanie 2.5D (pamięć współdzielona + rejestry wzdłuż osi z) | ✅ |
 | v5 | CPU+GPU, wymiana brzegów po każdym kroku | |
 | v6 | CPU+GPU, wymiana brzegów w tle | |
 | v7 | CPU+GPU, automatyczny podział pracy | |
@@ -26,7 +26,7 @@ Notatki z każdej iteracji (pomiary, profilowanie, wnioski, decyzje): [`docs/ite
 ## Struktura
 
 ```
-src/bench/      benchmarki sprzętu (STREAM – przepustowość RAM)
+src/bench/      benchmarki sprzętu (STREAM – przepustowość RAM; stream_gpu – przepustowość pamięci karty)
 src/common_gpu/  narzędzia CUDA (sprawdzanie błędów, pomiar czasu na GPU)
 colab/          notatnik Google Colab do testów poprawności wersji GPU
 src/common/     wspólny kod: siatka, parametry, warunek początkowy, weryfikacja, pomiar czasu, CSV
@@ -87,4 +87,5 @@ w którym maleje tylko amplituda. Każde uruchomienie porównuje wynik z:
   (rzędu 1e-7…1e-5); większy błąd oznacza błąd w kodzie,
 - **rozwiązaniem analitycznym** – różnica to błąd metody, malejący jak dx².
 
-Kolejne wersje będą dodatkowo porównywane bezpośrednio z v0.
+Wersje od v1 porównuje się dodatkowo z v0 punkt po punkcie (`--check-ref`). Wersje GPU różnią się od v0
+o ~1e-7 przez instrukcje FMA (docs/iteracje/v3.md); z `-DHEAT_CUDA_NO_FMA=ON` są identyczne bit w bit.
