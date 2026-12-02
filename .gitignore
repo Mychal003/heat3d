@@ -1,0 +1,24 @@
+# katalogi budowania
+build/
+out/
+cmake-build-*/
+
+# pliki tymczasowe VS / VS Code
+.vs/
+*.user
+*.suo
+*.pdb
+*.ilk
+*.obj
+*.o
+*.exe
+
+# Python
+__pycache__/
+.venv/
+
+# duże raporty profilerów (wrzucamy zrzuty ekranu i eksporty CSV, nie surowe raporty)
+*.nsys-rep
+*.ncu-rep
+*.sqlite
+profiling/**/vtune_raw/
