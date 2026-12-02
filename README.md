@@ -17,7 +17,7 @@ stencil 7-punktowy), w kolejnych wersjach od sekwencyjnej do hybrydowej CPU+GPU.
 | v2b | CPU, v2a (AVX2) + blokowanie pod cache w osi y | ✅ |
 | v3 | GPU, podstawowa (każdy wątek liczy jeden punkt) | ✅ |
 | v4 | GPU, blokowanie 2.5D (pamięć współdzielona + rejestry wzdłuż osi z) | ✅ |
-| v5 | CPU+GPU, wymiana brzegów po każdym kroku | |
+| v5 | CPU+GPU, wymiana brzegów po każdym kroku (podział wzdłuż z, `--cpu-layers`) | 🔧 pomiary |
 | v6 | CPU+GPU, wymiana brzegów w tle | |
 | v7 | CPU+GPU, automatyczny podział pracy | |
 

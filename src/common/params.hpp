@@ -14,6 +14,7 @@ struct Params {
     bool check_ref = false; // [od v1] porównaj wynik z implementacją wzorcową (v0)
     int block = 0;        // [od v2b] wysokość bloku w osi y (0 = domyślna wersji); trafia do etykiety wersji w CSV
     int zchunk = 0;       // [od v4] długość odcinka osi z na blok wątków GPU (0 = domyślna wersji); etykieta w CSV
+    int cpu_layers = -1;  // [od v5] ile warstw z liczy CPU w hybrydzie (-1 = domyślna wersji); etykieta w CSV
     std::string csv;      // plik CSV, do którego dopisujemy wynik (puste = nie zapisuj)
     std::string machine;  // etykieta komputera w CSV
 };

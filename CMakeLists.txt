@@ -100,6 +100,17 @@ if(CMAKE_CUDA_COMPILER)
     target_include_directories(heat_v4 PRIVATE src/common_gpu src/v4_gpu_25d)
     target_link_libraries(heat_v4 PRIVATE heat_common)
 
+    # v5 – hybryda CPU + GPU: kernel v4 na części warstw z, kod v2b na reszcie, wymiana warstw po każdym kroku.
+    #      Część CPU w osobnym pliku .cpp – kompilowana jako C++ z OpenMP i AVX2.
+    add_executable(heat_v5 src/v5_hybrid/v5_hybrid.cu src/v5_hybrid/cpu_slab_v5.cpp)
+    target_include_directories(heat_v5 PRIVATE src/common_gpu src/v4_gpu_25d src/v5_hybrid)
+    target_link_libraries(heat_v5 PRIVATE heat_common OpenMP::OpenMP_CXX)
+    if(MSVC)
+        target_compile_options(heat_v5 PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/arch:AVX2>)
+    else()
+        target_compile_options(heat_v5 PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-mavx2>)
+    endif()
+
     # Benchmark przepustowości pamięci karty (STREAM dla GPU) – „sufit” dla wersji GPU
     add_executable(bench_stream_gpu src/bench/stream_gpu.cu)
     target_include_directories(bench_stream_gpu PRIVATE src/common_gpu)
@@ -112,7 +123,7 @@ if(CMAKE_CUDA_COMPILER)
     #   cmake -S . -B build_nofma -G "Visual Studio 17 2022" -A x64 -DHEAT_CUDA_NO_FMA=ON
     option(HEAT_CUDA_NO_FMA "Wersje GPU bez instrukcji FMA (--fmad=false)" OFF)
     if(HEAT_CUDA_NO_FMA)
-        foreach(t heat_v3 heat_v4)
+        foreach(t heat_v3 heat_v4 heat_v5)
             target_compile_options(${t} PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:--fmad=false>)
         endforeach()
         message(STATUS "Wersje GPU budowane z --fmad=false (bez FMA)")

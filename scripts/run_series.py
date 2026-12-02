@@ -6,6 +6,7 @@ Przykłady:
   python scripts/run_series.py v0 --sizes 64 128 256 --steps 50 --affinity 1
   python scripts/run_series.py v1 --sizes 256 --threads 1 2 4 8 16
   python scripts/run_series.py v4 --sizes 512 --zchunk 16 32 64 128 510
+  python scripts/run_series.py v5 --sizes 512 --cpu-layers 0 8 16 24 32 36 40 48 64
 
 --affinity MASKA (tylko Windows) przypina program do wybranych procesorów logicznych.
 Maska szesnastkowa, bit k = procesor logiczny k. Na i5-13500H (zmierzone, docs/iteracje/v0.md):
@@ -16,6 +17,7 @@ Maska szesnastkowa, bit k = procesor logiczny k. Na i5-13500H (zmierzone, docs/i
 Maska trafia też do kolumny "machine" w CSV, np. YOGA-NATALCIA[aff=1].
 """
 import argparse
+import itertools
 import os
 import platform
 import subprocess
@@ -33,6 +35,7 @@ ap.add_argument("--csv", default=None)
 ap.add_argument("--affinity", default=None, help="maska procesorów (hex), tylko Windows")
 ap.add_argument("--block", type=int, nargs="+", default=[0], help="[v2b] wysokości bloku w osi y")
 ap.add_argument("--zchunk", type=int, nargs="+", default=[0], help="[v4] długości odcinka osi z")
+ap.add_argument("--cpu-layers", type=int, nargs="+", default=[-1], help="[v5] liczby warstw z liczonych przez CPU")
 args = ap.parse_args()
 
 exe = find_exe(args.version)
@@ -40,16 +43,15 @@ label = args.machine + (f"[aff={args.affinity}]" if args.affinity else "")
 csv = args.csv or str(ROOT / "results" / f"{args.version}_{args.machine}.csv")
 os.makedirs(os.path.dirname(csv), exist_ok=True)
 
-for n in args.sizes:
-  for b in args.block:
-   for zc in args.zchunk:
-    for t in args.threads:
+for n, b, zc, cl, t in itertools.product(args.sizes, args.block, args.zchunk, args.cpu_layers, args.threads):
         cmd = [str(exe), "--n", str(n), "--steps", str(args.steps), "--reps", str(args.reps),
                "--threads", str(t), "--machine", label, "--csv", csv]
         if b > 0:
             cmd += ["--block", str(b)]
         if zc > 0:
             cmd += ["--zchunk", str(zc)]
+        if cl >= 0:
+            cmd += ["--cpu-layers", str(cl)]
         if args.affinity:
             if os.name != "nt":
                 raise SystemExit("--affinity dziala tylko na Windows")
