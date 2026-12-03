@@ -31,6 +31,7 @@ src/common_gpu/  narzędzia CUDA (sprawdzanie błędów, pomiar czasu na GPU)
 colab/          notatnik Google Colab do testów poprawności wersji GPU
 src/common/     wspólny kod: siatka, parametry, warunek początkowy, weryfikacja, pomiar czasu, CSV
 src/v0_seq/ …   kolejne wersje – każda w osobnym katalogu, poprzednie zostają bez zmian
+docs/podsumowanie_MICHAL_PC.md  zbiorcza tabela v0–v7 na komputerze z RTX 3060
 docs/iteracje/  notatki z iteracji (SZABLON.md + v0.md, v1.md, ...)
 tests/          testy bez karty graficznej: emulator strumieni CUDA (emu_streams.hpp), test_v6_protocol, test_v7_balance
 profiling/      wyniki profilowania (zrzuty ekranu, eksporty CSV) dla każdej wersji

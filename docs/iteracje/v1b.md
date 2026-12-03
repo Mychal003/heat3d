@@ -76,3 +76,20 @@ Dwa różne ograniczenia, zależnie od liczby wątków:
 
 Kolejność: najpierw v2a, bo po wektoryzacji wątki będą szybsze i wcześniej trafią na ścianę
 pamięci – wtedy efekt blokowania będzie lepiej widoczny i łatwiej go zmierzyć osobno.
+
+## 7. Powtórzenie na komputerze do hybrydy (MICHAL_PC: Ryzen 5 5600X)
+`python scripts/run_series.py v1b --sizes 512 --steps 100 --threads 1 2 3 4 6 12` (`results/v1b_MICHAL_PC.csv`).
+
+| wątki | v1b MLUPS | v1 MLUPS | v1b / v1 | GB/s ef. | % STREAM (24,5 GB/s) |
+|---|---|---|---|---|---|
+| 1 | **1 081** | 646 | 1,67× | 8,6 | 35% |
+| 2 | 2 048 | 913 | 2,24× | 16,4 | 67% |
+| 3 | **2 526** | 1 917 | 1,32× | 20,2 | **82%** |
+| 4 | 2 518 | 2 274 | 1,11× | 20,1 | 82% |
+| 6 | 2 005 | 1 910 | 1,05× | 16,0 | 65% |
+| 12 | 1 446 | 1 451 | 1,00× | 11,6 | 47% |
+
+- **Poprawka działa także na Ryzenie:** 1 wątek v1b = v0 (1 081 wobec 1 063 MLUPS) – narzut regionu równoległego zniknął.
+- Zysk z v1b jest największy przy małej liczbie wątków (tam v1 było ograniczone obliczeniami); przy 6–12 wątkach
+  obie wersje są ograniczone pamięcią i równe.
+- Najlepiej: 3 wątki, 2 526 MLUPS = 82% STREAM, **2,38× względem v0** (laptop: 3 104 MLUPS, 4 wątki).

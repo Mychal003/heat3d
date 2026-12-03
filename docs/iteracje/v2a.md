@@ -82,3 +82,26 @@ Dane: `results/v2a_YOGA-NATALCIA.csv`, `results/v2a_avx2_YOGA-NATALCIA.csv`.
 - **Decyzja → v2b: blokowanie pod cache w osi y**, żeby okno każdego wątku mieściło się w L2
   (np. 96 KB dla bloku 16 wierszy) i każdy punkt był czytany z RAM raz na krok.
   Kolejne wersje budujemy na wariancie AVX2 (najszybszy).
+
+## 7. Powtórzenie na komputerze do hybrydy (MICHAL_PC: Ryzen 5 5600X)
+`python scripts/run_series.py v2a --sizes 512 --steps 100 --threads 1 2 3 4 6 12` i to samo dla `v2a_avx2`
+(`results/v2a_MICHAL_PC.csv`, `results/v2a_avx2_MICHAL_PC.csv`). MLUPS:
+
+| wątki | v1b | v2a (SSE2) | v2a_avx2 | v2a / v1b | GB/s ef. (v2a) | % STREAM |
+|---|---|---|---|---|---|---|
+| 1 | 1 081 | 2 197 | **2 422** | 2,03× | 17,6 | 72% |
+| 2 | 2 048 | **2 769** | 2 756 | 1,35× | 22,1 | **90%** |
+| 3 | 2 526 | 2 702 | 2 702 | 1,07× | 21,6 | 88% |
+| 4 | 2 518 | 2 553 | 2 510 | 1,01× | 20,4 | 83% |
+| 6 | 2 005 | 2 043 | 2 037 | 1,02× | 16,3 | 67% |
+| 12 | 1 446 | 1 460 | 1 464 | 1,01× | 11,7 | 48% |
+
+- **Wektoryzacja podwaja wydajność jednego wątku** (2 197 wobec 1 081 MLUPS) – jak na laptopie (1 700 wobec 770–840).
+- **AVX2 pomaga tylko na 1 wątku** (+10%); od 2 wątków v2a i v2a_avx2 są równe – program jest już ograniczony
+  pamięcią, a szersze instrukcje nie przyspieszą pamięci (laptop: to samo).
+- **Na Ryzenie v2a już przy 2 wątkach osiąga 90% STREAM** (2,60× względem v0). Dla porównania v2b na Ryzenie
+  ([v2b.md](v2b.md) 6.2): 2 796 MLUPS, czyli **blokowanie dodaje tu tylko ~1%**, a na laptopie +15%
+  (v2a_avx2 3 831 → v2b 4 400 MLUPS przy 4 wątkach). Hipoteza: v2b poprawia ponowne użycie warstw z−1, z, z+1
+  w cache; przy n = 512 okno 3 warstw to ~3 MB na wątek. Na Ryzenie optimum to 2 wątki (~6 MB) przy 32 MB L3 –
+  okno mieści się w cache i bez blokowania. Na laptopie optimum to 4 wątki (~12 MB) przy 18 MB L3 współdzielonego
+  z innym ruchem – bez blokowania część warstw wypada z cache. Do sprawdzenia profilerem (AMD uProf / VTune).
