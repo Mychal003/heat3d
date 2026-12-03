@@ -1,0 +1,2 @@
+machine,gpu,mb,copy_gbs,scale_gbs,add_gbs,triad_gbs,d2d_gbs,peak_theoretical_gbs
+R5-5600X,NVIDIA GeForce RTX 3060,256,331.206,331.199,335.392,335.509,331.199,360.048

@@ -15,7 +15,7 @@ Maska szesnastkowa, bit k = procesor logiczny k. Na i5-13500H (zmierzone, docs/i
   FF    = procesory 0-7  (4 rdzenie P z Hyper-Threading)
   FF00  = procesory 8-15 (8 rdzeni E)
   FFFF  = wszystkie
-Maska trafia też do kolumny "machine" w CSV, np. YOGA-NATALCIA[aff=1].
+Maska trafia też do kolumny "machine" w CSV, np. I5-13500H[aff=1].
 """
 import argparse
 import itertools

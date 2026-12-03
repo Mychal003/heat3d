@@ -5,7 +5,7 @@
 //   przenoszone w obie strony, po jednej i prawie wszystkie naraz; segmenty losowej długości (od 1 kroku).
 //   Wynik porównywany bit w bit z krokiem wzorcowym. Dodatkowo emulator zgłasza oczekiwanie na zdarzenie
 //   niezapisane w bieżącym segmencie i przenoszenie warstw bez pełnej synchronizacji.
-// Część B – POLITYKA: BalancerV7 na syntetycznych czasach (model z pomiarów v6 na MICHAL_PC i warianty),
+// Część B – POLITYKA: BalancerV7 na syntetycznych czasach (model z pomiarów v6 na R5-5600X i warianty),
 //   z szumem pomiaru. Sprawdzamy, że z dowolnego punktu startowego dochodzi do podziału z zapasem
 //   i potem się nie waha.
 //
@@ -91,11 +91,11 @@ struct Model {  // czasy [ms] w funkcji liczby warstw CPU L
 
 static int test_policy() {
     const double m = BalanceParamsV7().margin;
-    // MICHAL_PC, n = 512 (v6.md): GPU 3,69 ms / 510 warstw + kernel brzegowy 0,017 ms;
+    // R5-5600X, n = 512 (v6.md): GPU 3,69 ms / 510 warstw + kernel brzegowy 0,017 ms;
     // CPU 0,099 ms na warstwę + ~0,084 ms dopłaty za osobno liczoną warstwę brzegową.
     const Model models[] = {
-        {"MICHAL_PC n=512", 512, 3.69 / 510, 0.017, 0.099, 0.084},
-        {"MICHAL_PC n=768 (x2,25 na warstwe)", 768, 2.25 * 3.69 / 510, 0.03, 2.25 * 0.099, 0.19},
+        {"R5-5600X n=512", 512, 3.69 / 510, 0.017, 0.099, 0.084},
+        {"R5-5600X n=768 (x2,25 na warstwe)", 768, 2.25 * 3.69 / 510, 0.03, 2.25 * 0.099, 0.19},
         {"CPU 2x szybszy", 512, 3.69 / 510, 0.017, 0.050, 0.042},
         {"CPU 4x wolniejszy", 512, 3.69 / 510, 0.017, 0.396, 0.336},
     };

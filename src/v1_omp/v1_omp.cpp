@@ -7,9 +7,9 @@
 //           swój zestaw warstw z i liczy je niezależnie.
 // DLACZEGO TO JEST BEZPIECZNE:
 //           wątki tylko CZYTAJĄ ze starej tablicy `u`, a każdy punkt nowej tablicy `un`
-//           ZAPISUJE dokładnie jeden wątek → brak wyścigów danych (Mattson [3], slajd 12;
+//           ZAPISUJE dokładnie jeden wątek → brak wyścigów danych (Mattson [3], slajd 16;
 //           Hager & Wellein [2], sekcja 6.2). Na końcu pętli jest niejawna bariera
-//           ([3], slajd 37), więc następny krok czasu zaczyna się dopiero, gdy wszystkie
+//           ([3], slajd 56), więc następny krok czasu zaczyna się dopiero, gdy wszystkie
 //           wątki skończą poprzedni.
 // WYNIK:    identyczny bit w bit z v0 (każdy punkt liczony tym samym wzorem, w tej samej kolejności
 //           działań – zmienia się tylko to, KTO go liczy). Wydajność: docs/iteracje/v1.md.

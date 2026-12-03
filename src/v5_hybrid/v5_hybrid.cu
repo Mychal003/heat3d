@@ -2,7 +2,7 @@
 //
 // BAZA:     GPU – v4 (kernel 2.5D, src/v4_gpu_25d/kernel_v4.cuh, bez zmian),
 //           CPU – v2b (src/v5_hybrid/cpu_slab_v5.cpp: kod v2b ograniczony do zakresu warstw z).
-// PROBLEM:  przy liczeniu na samej karcie procesor stoi bezczynnie. Na MICHAL_PC (n = 512):
+// PROBLEM:  przy liczeniu na samej karcie procesor stoi bezczynnie. Na R5-5600X (n = 512):
 //           GPU (v4) 3,69 ms/krok, CPU (v2b, 2 wątki) 47,4 ms/krok – CPU ma ~7% mocy GPU
 //           (docs/iteracje/v2b.md sekcja 6, v4.md). Model: oddając CPU ~7% warstw, krok skraca się
 //           najwyżej o ~7%, minus koszt wymiany danych (docs/iteracje/v5.md, sekcja 1).
