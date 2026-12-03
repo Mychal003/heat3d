@@ -43,8 +43,6 @@ src/v0_seq/ …   kolejne wersje, każda w osobnym katalogu (poprzednie zostają
 src/bench/      benchmarki sprzętu: STREAM (pamięć RAM) i stream_gpu (pamięć karty)
 docs/iteracje/  opisy wersji (SZABLON.md, v0.md, v1.md, ...)
 docs/podsumowanie.md   zestawienie v0–v7 na komputerze z RTX 3060
-docs/stan_projektu.md  stan prac względem opisu projektu (M1) i przeglądu literatury (M2)
-colab/          notatnik Google Colab do testów poprawności wersji GPU
 tests/          testy bez karty graficznej: emulator strumieni CUDA, test_v6_protocol, test_v7_balance
 profiling/      wyniki profilowania (zrzuty ekranu, eksporty CSV)
 scripts/        skrypty Pythona: test zbieżności, serie pomiarów, porównanie wersji
