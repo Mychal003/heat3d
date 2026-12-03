@@ -105,4 +105,4 @@ Dane: `results/v2a_I5-13500H.csv`, `results/v2a_avx2_I5-13500H.csv`.
   w cache, a przy n = 512 okno 3 warstw to ok. 3 MB na wątek. Na R5-5600X optimum to 2 wątki (ok. 6 MB)
   przy 32 MB L3, więc okno mieści się w cache i bez blokowania. Na I5-13500H optimum to 4 wątki (ok. 12 MB)
   przy 18 MB L3 współdzielonego z innym ruchem, więc bez blokowania część warstw wypada z cache.
-  Do sprawdzenia profilerem (AMD uProf / VTune).
+  Do sprawdzenia profilerem (AMD uProf / VTune) w M4.
