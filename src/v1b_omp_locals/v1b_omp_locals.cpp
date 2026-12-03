@@ -1,24 +1,8 @@
-// v1b – CPU, OpenMP: usunięcie narzutu wygenerowanego kodu (lokalne kopie parametrów)
-//
-// BAZA:     v1 (src/v1_omp/v1_omp.cpp)
-// PROBLEM:  v1 na 1 wątku jest ~1,8× wolniejsze od v0 (P: 456 vs 802 MLUPS, E: 260 vs 413 MLUPS),
-//           choć algorytm jest ten sam (docs/iteracje/v1.md).
-//           Raport kompilatora MSVC (/Qvec-report:2) dla pętli po y i x w v1 podaje kod 501:
-//           „zmienna indukcyjna nie jest lokalna albo górna granica pętli nie jest niezmiennicza”.
-//           Przyczyna: MSVC przenosi ciało `#pragma omp parallel for` do osobnej funkcji, a zmienne
-//           n, r, sy, sz, u, un dostaje przez wskaźnik do wspólnej struktury. Ponieważ pętla
-//           zapisuje do pamięci (un[i] = ...), kompilator nie może wykluczyć, że zapis zmienia
-//           te zmienne – więc w każdej iteracji czyta je ponownie z pamięci i nie może upraszczać
-//           pętli. W v0 ten problem nie występuje (tam to zwykłe zmienne lokalne funkcji).
-// ZMIANA:   osobno `#pragma omp parallel` i `#pragma omp for`; między nimi każdy wątek robi
-//           LOKALNE kopie wszystkich parametrów pętli. Lokalnych zmiennych żaden zapis do tablicy
-//           nie może zmienić, więc kompilator trzyma je w rejestrach.
-//           Celowo NIE zmieniamy niczego innego (bez __restrict, bez wektoryzacji) – żeby zmierzyć
-//           wpływ tylko tej jednej poprawki.
-// OCZEKIWANIA: v1b na 1 wątku ≈ v0; skalowanie jak w v1, ale z wyższego poziomu.
-// WYNIK:    identyczny bit w bit z v0. Wydajność: docs/iteracje/v1b.md.
-//
-// Zmiany względem v1 oznaczone są komentarzem [v1b].
+// v1b: poprawka v1, lokalne kopie parametrów pętli.
+// v1 na jednym wątku było ok. 1,8 razy wolniejsze od v0. Raport kompilatora MSVC (kod 501) pokazał,
+// że w regionie OpenMP parametry pętli są w każdej iteracji czytane z pamięci (docs/iteracje/v1.md).
+// Każdy wątek robi więc lokalne kopie n, r i wskaźników; poza tym nic się nie zmienia.
+// Wynik identyczny z v0, na jednym wątku tak szybkie jak v0 (docs/iteracje/v1b.md). Zmiany oznaczone [v1b].
 
 #include <utility>
 

@@ -1,5 +1,5 @@
 #pragma once
-// Prosty stoper oparty o zegar monotoniczny (nie cofa się przy zmianie czasu systemowego).
+//stoper na zegarze monotonicznym.
 
 #include <chrono>
 

@@ -1,22 +1,8 @@
-// v4 – GPU, blokowanie 2.5D (pamięć współdzielona + rejestry wzdłuż osi z)
-//
-// BAZA:     v3 (src/v3_gpu_naive/v3_gpu_naive.cu) – ta sama obsługa danych i pomiaru czasu.
-// PROBLEM:  docs/iteracje/v3.md, sekcje 4–5: dla n ≥ 384 v3 osiąga tylko 164 GB/s ef. (46% z 360 GB/s),
-//           choć pamięć karty pracuje na 96% szczytu. Nsight Compute (n = 512): odczyt 1,59 GB na krok
-//           zamiast 0,54 GB (2,96×) – każdy punkt jest czytany ~3 razy (jako środek, sąsiad z−1, z+1),
-//           bo warstwy z nie mieszczą się w L2 karty (3 MB). Dla n = 256 – odczyt 1,03×, 290 GB/s.
-//           Nadmiarowy ruch pochodzi WYŁĄCZNIE z osi z (zapis 1,00×, sąsiedzi x, y trafiają w cache).
-// ZMIANA:   kernel 2.5D (src/v4_gpu_25d/kernel_v4.cuh): blok przesuwa kafelek 2D wzdłuż osi z,
-//           wartości z−1, z, z+1 swojej kolumny wątek trzyma w rejestrach, bieżącą warstwę kafelka
-//           w pamięci współdzielonej. Każdy punkt jest czytany z pamięci karty raz na krok.
-//           Plan z M2 („pamięć współdzielona”, kafelek 2D jak u Harrisa [4]) zmieniony na podstawie
-//           profilu: kafelek 2D bez przesuwania w z nie usunąłby nadmiarowego ruchu.
-// OCZEKIWANIA: n ≥ 384 na poziomie małych siatek z v3 (~290 GB/s ef.), tj. ~1,75× względem v3;
-//           w Nsight Compute odczyt ≈ 0,54 GB na krok dla n = 512.
-// POPRAWNOŚĆ: ten sam wzór i ta sama kolejność dodawania sąsiadów co w v0; różnice ~1e-7 z FMA
-//           (jak w v3), z --fmad=false identyczny bit w bit.
-// WYNIK:    n ≥ 320: 1,3–1,7× względem v3, do 287 GB/s ef. = 87% sufitu karty (331 GB/s); szczegóły
-//           docs/iteracje/v4.md
+// v4: v3 z kernelem 2.5D.
+// Profil v3 w Nsight Compute: dla n = 512 karta czytała prawie 3 razy więcej danych, niż potrzeba,
+// i cały nadmiar pochodził z osi z (docs/iteracje/v3.md). Zwykły kafelek 2D w pamięci współdzielonej,
+// jak w planie z M2, by tego nie usunął, dlatego blokowanie 2.5D (kernel_v4.cuh).
+// Dla dużych siatek 1,3-1,7 razy szybciej niż v3, ok. 87% zmierzonego sufitu karty (docs/iteracje/v4.md).
 
 #include <utility>
 

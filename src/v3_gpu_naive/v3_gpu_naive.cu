@@ -1,20 +1,6 @@
-// v3 – GPU, wersja podstawowa
-//
-// BAZA:     algorytm v0 (ten sam wzór), uruchomiony na karcie graficznej.
-// PROBLEM:  gałąź CPU zakończona na v2b – ograniczeniem jest przepustowość RAM (~81% z ~44 GB/s,
-//           docs/iteracje/v2b.md). Karta graficzna ma własną pamięć o kilka–kilkanaście razy
-//           większej przepustowości (setki GB/s), więc dla obliczenia ograniczonego pamięcią
-//           to naturalny następny krok.
-// ZMIANA:   1. kernel: każdy wątek GPU liczy jeden punkt (src/v3_gpu_naive/kernel_v3.cuh, Harris [4]),
-//           2. dane przesyłane na kartę RAZ przed obliczeniami i odbierane RAZ po nich – między
-//              krokami czasu zamieniamy tylko wskaźniki dwóch tablic na karcie (jak w FDTD3d [7]),
-//              bo przesyłanie przez PCIe jest wolne (Harris [5]),
-//           3. osobny pomiar czasu obliczeń i transferów (zdarzenia CUDA).
-// POPRAWNOŚĆ:
-//           ten sam wzór i ta sama kolejność działań dla każdego punktu co w v0. Różnice względem v0
-//           ~1e-7 pochodzą z instrukcji FMA, których nvcc używa domyślnie (MSVC na CPU nie);
-//           z --fmad=false wynik jest identyczny bit w bit (sprawdzone, docs/iteracje/v3.md).
-// WYNIK:    docs/iteracje/v3.md
+// v3: pierwsza wersja na karcie graficznej. Dane idą na kartę raz na początku i wracają raz na końcu,
+// między krokami zamieniamy tylko wskaźniki (Harris [5], FDTD3d [7]). Obliczenia i transfery mierzone osobno.
+// Wynik różni się od v0 o ok. 1e-7 przez FMA (docs/iteracje/v3.md).
 
 #include <utility>
 
@@ -22,8 +8,7 @@
 #include "driver.hpp"
 #include "kernel_v3.cuh"
 
-// Tablice na karcie trzymamy między powtórzeniami pomiaru, żeby nie mierzyć za każdym razem
-// rezerwowania pamięci (cudaMalloc jest wolne). Zwalniane automatycznie przy końcu programu.
+// Tablice na karcie trzymane między pomiarami, żeby nie mierzyć cudaMalloc.
 static float* d_a = nullptr;
 static float* d_b = nullptr;
 static size_t d_count = 0;
@@ -42,7 +27,7 @@ static void ensure_device_buffers(size_t count) {
     }
     CUDA_CHECK(cudaMalloc(&d_a, count * sizeof(float)));
     CUDA_CHECK(cudaMalloc(&d_b, count * sizeof(float)));
-    // Brzegi muszą być 0 w obu tablicach – kernel ich nigdy nie zapisuje.
+    // Brzegi muszą być 0, kernel ich nie zapisuje.
     CUDA_CHECK(cudaMemset(d_a, 0, count * sizeof(float)));
     CUDA_CHECK(cudaMemset(d_b, 0, count * sizeof(float)));
     d_count = count;
@@ -55,28 +40,28 @@ static SimResult simulate_v3(Grid& u, Grid& /*tmp*/, const Params& p) {
     GpuTimer timer;
     SimResult res;
 
-    // 1. CPU → GPU: warunek początkowy (raz).
+    // Warunek początkowy na kartę.
     timer.start();
     CUDA_CHECK(cudaMemcpy(d_a, u.ptr(), u.bytes(), cudaMemcpyHostToDevice));
     res.transfer_s += timer.stop();
 
-    // 2. Kroki czasu – wszystko na karcie, bez przesyłania danych.
+    // Kroki czasu, wszystko na karcie.
     float* cur = d_a;
     float* nxt = d_b;
     timer.start();
     for (int s = 0; s < p.steps; ++s) {
         launch_stencil_v3(cur, nxt, n, p.r, 1, n - 1);
-        std::swap(cur, nxt);  // zamiana wskaźników na karcie – O(1), bez kopiowania
+        std::swap(cur, nxt);
     }
-    CUDA_CHECK(cudaGetLastError());  // czy kernel w ogóle dał się uruchomić
-    res.compute_s = timer.stop();    // stop() czeka, aż karta skończy wszystkie kroki
+    CUDA_CHECK(cudaGetLastError());
+    res.compute_s = timer.stop();  // czeka, aż karta skończy
 
-    // 3. GPU → CPU: wynik końcowy (raz).
+    // Wynik z powrotem do RAM.
     timer.start();
     CUDA_CHECK(cudaMemcpy(u.ptr(), cur, u.bytes(), cudaMemcpyDeviceToHost));
     res.transfer_s += timer.stop();
 
-    res.threads = 0;  // 0 = liczy GPU (wątki CPU nie biorą udziału w obliczeniach)
+    res.threads = 0;  // 0 = liczy GPU
     return res;
 }
 

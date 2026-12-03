@@ -1,23 +1,9 @@
-// v6 – hybryda CPU + GPU, wymiana warstw brzegowych w tle obliczeń
-//
-// BAZA:     v5 (src/v5_hybrid/v5_hybrid.cu): ten sam podział siatki, kernel v4, kod CPU z v2b.
-// PROBLEM:  v5 nie jest szybsze od v4 przy żadnym podziale (docs/iteracje/v5.md, sekcja 4.1).
-//           Odciążenie GPU daje ~0,2 ms na krok, a po każdym kroku jest ~0,26 ms, w których nic nie liczy
-//           (Nsight Systems, v5.md sekcja 5): CPU zleca kopie (80 µs), kopie 2 × 1 MB (113 µs), CPU budzi się
-//           po synchronizacji i zleca kolejny kernel (70 µs). Do tego przy wyrównanym podziale każdy krok
-//           czeka na wolniejsze z urządzeń, a ich czasy się wahają.
-// ZMIANA:   protokół z src/v6_overlap/overlap_v6.hpp:
-//           1. każde urządzenie liczy NAJPIERW swoją warstwę brzegową, od razu wysyła ją drugiemu
-//              (osobne strumienie CUDA na kopie, pamięć pinned – Harris [5]), a potem liczy wnętrze –
-//              kopie idą w tle,
-//           2. brak synchronizacji co krok: zależności między krokami wyrażone zdarzeniami CUDA.
-//              GPU czeka tylko na jedną warstwę z CPU, CPU – na jedną warstwę z GPU; wnętrze plastra GPU
-//              w kolejnym kroku jest zlecane od razu, bez czekania na wątek CPU.
-// PARAMETRY: jak v5: --cpu-layers L (domyślnie 6% warstw – z v5: optimum z zapasem dla CPU),
-//           --threads T (2), --block B (64), --zchunk Z (32).
-// POPRAWNOŚĆ: ten sam wzór co v0; część GPU różni się o ~1e-7 (FMA), jak v3–v5. Protokół przetestowany bez
-//           karty emulatorem strumieni z losowymi opóźnieniami (docs/iteracje/v6.md, sekcja 2).
-// WYNIK:    docs/iteracje/v6.md
+// v6: hybryda z wymianą warstw w tle obliczeń.
+// v5 nie było szybsze od v4: zysk z odciążenia karty zjadała wymiana i przerwy między krokami
+// (ok. 0,26 ms na krok w Nsight Systems, docs/iteracje/v5.md). Tutaj każde urządzenie liczy najpierw
+// swoją warstwę brzegową i od razu ją wysyła, a potem liczy resztę, więc kopie chowają się pod obliczeniami.
+// Zależności między krokami to zdarzenia CUDA zamiast synchronizacji (protokół w overlap_v6.hpp).
+// Ok. 5% szybciej niż v4 przy dobrze dobranym podziale (docs/iteracje/v6.md).
 
 #include <cmath>
 #include <cstdio>

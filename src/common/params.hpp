@@ -1,12 +1,12 @@
 #pragma once
-// Parametry uruchomienia programu (czytane z linii poleceń).
+// Parametry uruchomienia czytane z linii poleceń.
 
 #include <string>
 
 struct Params {
-    int n = 128;          // punktów na krawędź (z brzegami)
+    int n = 128;          // punktów na krawędź z brzegami)
     int steps = 100;      // liczba kroków czasu
-    float r = 0.1f;       // r = alpha*dt/dx^2, musi być <= 1/6 (stabilność, Langtangen [1])
+    float r = 0.1f;       // r = alpha*dt/dx^2, <= 1/6 
     int reps = 3;         // liczba mierzonych powtórzeń
     int warmup = 1;       // powtórzenia „na rozgrzewkę”, nie wchodzą do wyników
     int threads = 0;      // liczba wątków CPU (0 = domyślna; v0 ignoruje)

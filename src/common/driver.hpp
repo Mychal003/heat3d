@@ -1,13 +1,7 @@
 #pragma once
-// Wspólny „szkielet” programu dla wszystkich wersji v0..v7.
-//
-// Każda wersja dostarcza tylko funkcję symulacji. Driver:
-//  1. czyta parametry,
-//  2. przygotowuje siatki i warunek początkowy,
-//  3. uruchamia symulację (rozgrzewka + kilka mierzonych powtórzeń),
-//  4. sprawdza poprawność,
-//  5. wypisuje wyniki i dopisuje je do CSV.
-// Dzięki temu pomiary wszystkich wersji są robione IDENTYCZNIE.
+// Wspólny program dla wszystkich wersji. Każda wersja podaje tylko funkcję symulacji,
+// a driver przygotowuje siatkę, robi rozgrzewkę i kilka pomiarów, sprawdza poprawność
+// i zapisuje wynik do CSV
 
 #include <functional>
 

@@ -1,19 +1,7 @@
 #pragma once
-// [od v5] Podział siatki między GPU i CPU wzdłuż osi z – wspólny dla wersji hybrydowych.
-//
-// Warstwy wewnętrzne to z = 1 .. n−2. Dzielimy je jednym cięciem w warstwie zc:
-//
-//     z = 0          brzeg (stałe 0)
-//     z = 1 .. zc−1  GPU  (kernel v4 na zakresie [1, zc))
-//     z = zc .. n−2  CPU  (kod z v2b na zakresie [zc, n−1))
-//     z = n−1        brzeg (stałe 0)
-//
-// Wymiana po każdym kroku (w NOWEJ tablicy, tej właśnie policzonej):
-//   * GPU → CPU: warstwa zc−1 (ostatnia GPU) – CPU potrzebuje jej jako sąsiada z−1 warstwy zc,
-//   * CPU → GPU: warstwa zc   (pierwsza CPU) – GPU potrzebuje jej jako sąsiada z+1 warstwy zc−1.
-// Jedna warstwa to n × n floatów (n = 512: 1 MB).
-//
-// Plik bez CUDA – używany też w teście logiki podziału bez karty graficznej.
+// Podział siatki między GPU i CPU wzdłuż osi z, wspólny dla wersji hybrydowych.
+// GPU liczy warstwy od 1 do zc-1, CPU od zc do n-2. Po każdym kroku trzeba wymienić dwie warstwy:
+// zc-1 idzie z karty do RAM (sąsiad dla CPU), zc z RAM na kartę (sąsiad dla GPU).
 
 #include <cstddef>
 

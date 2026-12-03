@@ -1,16 +1,7 @@
-// Benchmark przepustowości pamięci RAM w stylu STREAM (McCalpin).
-//
-// Po co: stencil wykonuje bardzo mało obliczeń na bajt danych, więc dla dużych siatek jego
-// szybkość może ograniczać przepustowość pamięci, a nie rdzenie (Hager & Wellein [2]).
-// Ten program mierzy, ile GB/s RAM faktycznie potrafi dostarczyć na danym komputerze –
-// to „sufit”, do którego porównujemy efektywne GB/s wersji v1, v2, ...
-//
-// Kernele (konwencja STREAM: liczymy tylko bajty jawnie czytane i zapisywane):
-//   copy:  c[i] = a[i]                 8 B na element  (najbliższy stencilowi: 1 odczyt + 1 zapis)
-//   scale: b[i] = s * c[i]             8 B
-//   add:   c[i] = a[i] + b[i]         12 B
-//   triad: a[i] = b[i] + s * c[i]     12 B
-//
+// Pomiar przepustowości pamięci RAM w stylu benchmarku STREAM (McCalpin).
+// Cztery proste operacje na trzech dużych tablicach (copy, scale, add, triad), wynik w GB/s.
+// Służy jako sufit, z którym porównujemy wersje CPU. Bajty liczymy jak w STREAM:
+// copy i scale to 8 B na element, add i triad 12 B.
 // Użycie: bench_stream [--mb 256] [--reps 10] [--threads T] [--machine NAZWA] [--csv PLIK]
 
 #include <omp.h>

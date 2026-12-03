@@ -1,24 +1,6 @@
-// v2a – CPU, OpenMP + wektoryzacja (SIMD)
-//
-// BAZA:     v1b (src/v1b_omp_locals/v1b_omp_locals.cpp)
-// PROBLEM:  raport kompilatora (/Qvec-report:2) dla najgłębszej pętli v0, v1 i v1b: kod 1200
-//           „pętla zawiera zależności danych między iteracjami”. Kompilator nie wie, czy tablice
-//           u (odczyt) i un (zapis) nie nachodzą na siebie w pamięci, więc liczy punkt po punkcie.
-//           Pomiary v1b (docs/iteracje/v1b.md): przy 4 wątkach ~92% ideału dla kodu skalarnego –
-//           ograniczeniem jest sama szybkość obliczeń, nie pamięć.
-// ZMIANA:   1. wskaźniki na 7 potrzebnych „wierszy” siatki (środkowy, y±1, z±1) i do wiersza wyniku,
-//              oznaczone __restrict – obietnica dla kompilatora, że zapis do `o` nie zmienia danych
-//              czytanych przez pozostałe wskaźniki (u i un to dwie osobne tablice, więc to prawda),
-//           2. najgłębsza pętla ma prosty indeks x (bez liczenia i = (z*n+y)*n+x w każdym kroku),
-//           3. dyrektywa „ivdep” (ignore vector dependencies) – to samo zapewnienie podane wprost.
-//           Dzięki temu kompilator może liczyć kilka punktów naraz jedną instrukcją wektorową:
-//           4 floaty (SSE2, domyślnie w MSVC) albo 8 floatów (AVX2, wariant heat_v2a_avx2).
-// DLACZEGO WYNIK SIĘ NIE ZMIENIA:
-//           każdy punkt jest liczony tym samym wzorem i w tej samej kolejności działań – wektor
-//           liczy po prostu kilka NIEZALEŻNYCH punktów jednocześnie.
-// WYNIK:    docs/iteracje/v2a.md
-//
-// Zmiany względem v1b oznaczone są komentarzem [v2a].
+// v2a: v1b z wektoryzacją. Kompilator nie wektoryzował najgłębszej pętli (kod 1200), bo nie wiedział,
+// czy tablice się nie nakładają. __restrict i ivdep pozwalają mu liczyć kilka punktów jedną instrukcją:
+// 4 w heat_v2a (SSE2), 8 w heat_v2a_avx2 (AVX2). Wynik identyczny z v0 (docs/iteracje/v2a.md).
 
 #include <cstddef>
 #include <utility>
@@ -32,7 +14,7 @@ static void step_v2a(const float* u, float* un, int n, float r) {
     {
         const int nn = n;
         const float rr = r;
-        const std::ptrdiff_t sy = nn;                                   // [v2a] ptrdiff_t: przesunięcia mogą być ujemne
+        const std::ptrdiff_t sy = nn;
         const std::ptrdiff_t sz = static_cast<std::ptrdiff_t>(nn) * nn;
         const int last = nn - 1;
 
@@ -40,15 +22,15 @@ static void step_v2a(const float* u, float* un, int n, float r) {
         for (int z = 1; z < last; ++z) {
             for (int y = 1; y < last; ++y) {
                 const std::ptrdiff_t base = (static_cast<std::ptrdiff_t>(z) * nn + y) * nn;
-                // [v2a] wskaźniki na początki potrzebnych wierszy; __restrict = „nie nachodzą na siebie”
-                const float* __restrict c  = u + base;       // wiersz (y,   z)
-                const float* __restrict ym = c - sy;         // wiersz (y-1, z)
-                const float* __restrict yp = c + sy;         // wiersz (y+1, z)
-                const float* __restrict zm = c - sz;         // wiersz (y,   z-1)
-                const float* __restrict zp = c + sz;         // wiersz (y,   z+1)
-                float* __restrict o = un + base;             // wiersz wyniku
+                // [v2a] wskaźniki na potrzebne wiersze; __restrict: tablice się nie nakładają
+                const float* __restrict c  = u + base;       // (y,   z)
+                const float* __restrict ym = c - sy;         // (y-1, z)
+                const float* __restrict yp = c + sy;         // (y+1, z)
+                const float* __restrict zm = c - sz;         // (y,   z-1)
+                const float* __restrict zp = c + sz;         // (y,   z+1)
+                float* __restrict o = un + base;             // wynik
 
-                // [v2a] „ivdep”: kolejne iteracje x są od siebie niezależne – można je wektoryzować
+                // [v2a] iteracje po x są niezależne, można je wektoryzować
 #if defined(_MSC_VER)
 #pragma loop(ivdep)
 #elif defined(__GNUC__)

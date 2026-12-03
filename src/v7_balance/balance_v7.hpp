@@ -1,34 +1,17 @@
 #pragma once
-// [v7] Automatyczny dobór podziału siatki między CPU i GPU w trakcie obliczeń.
+// Automatyczny dobór podziału CPU/GPU w trakcie obliczeń (v7). Plik bez CUDA, testowany emulatorem
+// (tests/test_v7_balance.cpp).
 //
-// Plik bez CUDA (jak overlap_v6.hpp) – ten sam kod steruje kartą w heat_v7 i jest testowany
-// emulatorem strumieni (tests/test_v7_balance.cpp).
+// Obliczenia idą segmentami po kilka-kilkadziesiąt kroków; każdy segment to protokół v6 ze stałym podziałem.
+// Po segmencie wszystko jest zsynchronizowane, więc można przesunąć granicę i przenieść warstwy, które
+// zmieniają właściciela (między RAM a kartą).
 //
-// MECHANIZM: obliczenia idą SEGMENTAMI po kilka–kilkadziesiąt kroków. Każdy segment to zwykły protokół v6
-// (run_steps_v6, wymiana w tle) ze stałym podziałem. Na końcu segmentu wszystko jest zsynchronizowane
-// (run_steps_v6 kończy się sync_all), więc można bezpiecznie przesunąć granicę:
-//   * CPU dostaje więcej warstw (zc maleje):  warstwy [zc_nowe−1, zc_stare) karta → RAM,
-//   * GPU dostaje więcej warstw (zc rośnie):  warstwy [zc_stare, zc_nowe] RAM → karta.
-// (warstwa zc_nowe−1 / zc_nowe to nowa warstwa brzegowa – sąsiad potrzebny drugiej stronie).
-// Po przesunięciu spełniony jest ten sam warunek co na początku obliczeń: karta ma aktualne warstwy [0, zc],
-// RAM – warstwy [zc−1, n−1]. Następny segment startuje jak „krok 0” protokołu v6.
-//
-// POLITYKA (docs/iteracje/v7.md, sekcja 2): z pomiarów liczymy czas na warstwę:
-//   g = czas kerneli GPU / warstwy GPU,   c = czas pracy CPU / warstwy CPU
-// i szukamy L (warstw CPU), przy którym CPU kończy o `margin` wcześniej niż GPU:
-//   c·L = (1 − margin) · g · (N − L)   →   L* = a·N / (c + a),   a = (1 − margin)·g,   N = n − 2.
-// Zapas, a nie równowaga: v6 pokazał ostrą krawędź – gdy CPU średnio nie nadąża, karta czeka
-// (v6.md 4.3: L = 32 → +4,6%, L = 34 → −0,8%).
-// Odporność na szum pomiaru (sprawdzona testem, tests/test_v7_balance.cpp):
-//   * g i c to ŚREDNIE ze wszystkich segmentów od ostatniej zmiany podziału (im dłużej podział stoi,
-//     tym dokładniejszy pomiar); po zmianie średnie liczone od nowa (koszty na warstwę zależą trochę od L),
-//   * histereza NIESYMETRYCZNA: podział zostaje, gdy L* − (1 + hysteresis·L*) ≤ L ≤ L* + 0,5.
-//     W stronę „CPU ma za mało pracy” pas jest szeroki (to tylko trochę mniejszy zysk), w stronę
-//     „CPU przeciążony” wąski – tam karta czeka na CPU i zysk znika (krawędź z v6),
-//   * zaraz po zmianie (średnia z 1 segmentu) reagujemy tylko na duże odchylenie, małe czeka na 2. pomiar,
-//   * z daleka i od krawędzi (CPU przeciążone) – od razu do L*; blisko celu w stronę krawędzi – o połowę
-//     różnicy (pomiar na karcie: skok 31 → 36 przestrzelił i trzeba było wracać; docs/iteracje/v7.md 4.2).
-// Gdy podział się nie zmienia, segmenty się wydłużają (mniej synchronizacji), po zmianie – wracają do najkrótszych.
+// Podział wybieramy z pomiarów: g to czas jednej warstwy na GPU, c na CPU. Szukamy liczby warstw CPU L,
+// przy której CPU kończy o margin wcześniej niż karta: L = a*N / (c + a), gdzie a = (1 - margin) * g.
+// Zapas zamiast równowagi, bo w v6 karta zaczynała czekać, gdy CPU dostało choćby 2 warstwy za dużo.
+// Żeby szum pomiarów nie przestawiał podziału, g i c są uśredniane od ostatniej zmiany, a histereza jest
+// szersza w stronę mniejszej pracy CPU niż większej (szczegóły i testy: docs/iteracje/v7.md, sekcja 2).
+// Gdy podział stoi, segmenty się wydłużają.
 
 #include <algorithm>
 #include <cmath>

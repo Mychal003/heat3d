@@ -1,18 +1,7 @@
-// Benchmark przepustowości pamięci KARTY GRAFICZNEJ w stylu STREAM (McCalpin) – odpowiednik
-// src/bench/stream.cpp dla GPU.
-//
-// Po co: kryterium zakończenia optymalizacji (M1) to zbliżenie się do ZMIERZONEJ przepustowości
-// szczytowej pamięci. Dla CPU mamy STREAM; dla karty teoretyczne 360 GB/s (RTX 3060) nie jest
-// osiągalne w praktyce, więc mierzymy, ile faktycznie da się „przepompować”. To jest sufit dla v3/v4.
-//
-// Kernele (konwencja STREAM: liczymy tylko bajty jawnie czytane i zapisywane):
-//   copy:  c[i] = a[i]               8 B na element  (najbliższy stencilowi: 1 odczyt + 1 zapis)
-//   scale: b[i] = s * c[i]           8 B
-//   add:   c[i] = a[i] + b[i]       12 B
-//   triad: a[i] = b[i] + s * c[i]   12 B
-//   d2d:   cudaMemcpy karta→karta    8 B  (kopiowanie wykonywane przez sterownik)
-// Wynik: najlepszy z `reps` pomiarów (jak w STREAM), czas mierzony zdarzeniami CUDA.
-//
+// To samo co bench/stream.cpp, ale dla pamięci karty graficznej.
+// Teoretyczne 360 GB/s RTX 3060 jest nieosiągalne w praktyce, więc mierzymy rzeczywisty sufit dla v3 i v4.
+// Operacje copy, scale, add, triad oraz cudaMemcpy karta-karta; czas mierzony zdarzeniami CUDA,
+// wynik to najlepszy z kilku pomiarów.
 // Użycie: bench_stream_gpu [--mb 256] [--reps 20] [--machine NAZWA] [--csv PLIK]
 
 #include <algorithm>

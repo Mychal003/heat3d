@@ -1,12 +1,7 @@
 #pragma once
-// Wspólne narzędzia dla wersji GPU (v3+).
-//
-// CUDA_CHECK – każde wywołanie CUDA zwraca kod błędu. Bez sprawdzania błąd (np. za mało pamięci
-//              na karcie) przechodzi „po cichu”, a program liczy bzdury. Makro przerywa program
-//              z czytelnym komunikatem: co, gdzie i dlaczego się nie udało.
-// GpuTimer   – pomiar czasu na karcie za pomocą zdarzeń CUDA (cudaEvent). Wywołania CUDA są
-//              asynchroniczne (CPU zleca pracę i od razu idzie dalej), więc zwykły stoper na CPU
-//              mierzyłby czas zlecenia, a nie wykonania.
+// Wspólne narzędzia wersji GPU: CUDA_CHECK (przerywa program z czytelnym komunikatem, gdy wywołanie CUDA
+// się nie uda), pomiar czasu zdarzeniami CUDA (wywołania są asynchroniczne, więc zwykły stoper na CPU
+// nie wystarcza) i wypisanie nazwy karty.
 
 #include <cstdio>
 #include <cstdlib>

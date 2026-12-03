@@ -1,25 +1,8 @@
-// v5 – hybryda CPU + GPU, wymiana warstw brzegowych po każdym kroku
-//
-// BAZA:     GPU – v4 (kernel 2.5D, src/v4_gpu_25d/kernel_v4.cuh, bez zmian),
-//           CPU – v2b (src/v5_hybrid/cpu_slab_v5.cpp: kod v2b ograniczony do zakresu warstw z).
-// PROBLEM:  przy liczeniu na samej karcie procesor stoi bezczynnie. Na R5-5600X (n = 512):
-//           GPU (v4) 3,69 ms/krok, CPU (v2b, 2 wątki) 47,4 ms/krok – CPU ma ~7% mocy GPU
-//           (docs/iteracje/v2b.md sekcja 6, v4.md). Model: oddając CPU ~7% warstw, krok skraca się
-//           najwyżej o ~7%, minus koszt wymiany danych (docs/iteracje/v5.md, sekcja 1).
-// ZMIANA:   podział siatki wzdłuż osi z (src/v5_hybrid/hybrid_split.hpp; Siklósi i in. [6]):
-//           GPU liczy warstwy [1, zc), CPU [zc, n−1). W każdym kroku:
-//             1. CPU zleca kernel na swój plaster GPU (asynchronicznie, strumień CUDA),
-//             2. w tym czasie CPU liczy swój plaster (OpenMP, domyślnie 2 wątki),
-//             3. gdy oba skończą – wymiana warstw brzegowych (po 1 warstwie w każdą stronę,
-//                pamięć pinned: Harris [5]),
-//             4. zamiana tablic.
-//           Wymiana NIE nakłada się na obliczenia – to celowo osobny krok (v6).
-//           Cała siatka jest w RAM i na karcie; przez PCIe w każdym kroku idą tylko 2 warstwy.
-// PARAMETRY: --cpu-layers L (ile warstw liczy CPU; domyślnie ~7% z modelu), --threads T (wątki CPU,
-//           domyślnie 2 – pomiar v2b na Ryzenie), --block B (blok y części CPU, domyślnie 64),
-//           --zchunk Z (odcinek z kernela GPU, domyślnie 32 – v4).
-// POPRAWNOŚĆ: część CPU – ten sam kod co v2b (identyczny z v0); część GPU – jak v4 (różnice ~1e-7 z FMA).
-// WYNIK:    docs/iteracje/v5.md
+// v5: pierwsza hybryda, CPU i GPU liczą jednocześnie, każde swoją część siatki (Siklósi i in. [6]).
+// Przy liczeniu na samej karcie procesor stoi; ma ok. 7% jej mocy (docs/iteracje/v5.md).
+// W każdym kroku karta liczy swój plaster kernelem v4, w tym czasie CPU liczy swój kodem v2b,
+// a potem wymieniamy warstwy brzegowe przez pamięć pinned (Harris [5]). Wymiana celowo nie nakłada się
+// na obliczenia, to zostawiamy na v6. Parametry: --cpu-layers, --threads, --block, --zchunk.
 
 #include <cmath>
 #include <cstdio>

@@ -1,6 +1,4 @@
-// [v5] Część CPU wersji hybrydowej – kod kroku z v2b (src/v2b_blocking/v2b_blocking.cpp),
-// skopiowany (zasada: starych wersji nie ruszamy) i ograniczony do zakresu warstw [z0, z1).
-// Jedyna zmiana względem v2b: granice pętli po z to z0, z1 zamiast 1, n−1 (oznaczone [v5]).
+// Część CPU hybrydy: kod kroku z v2b, ograniczony do warstw od z0 do z1 (zmiany oznaczone [v5]).
 
 #include "cpu_slab_v5.hpp"
 

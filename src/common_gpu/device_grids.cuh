@@ -1,9 +1,6 @@
 #pragma once
-// [od v4] Dwie tablice siatki na karcie, trzymane między powtórzeniami pomiaru (cudaMalloc jest wolne,
-// nie chcemy go mierzyć). To samo, co v3 robi u siebie (src/v3_gpu_naive/v3_gpu_naive.cu) –
-// wydzielone tutaj, żeby v4 i wersje hybrydowe nie kopiowały kodu. v3 zostaje bez zmian.
-//
-// Pamięć nie jest zwalniana jawnie – zwalnia ją sterownik przy końcu programu (tak jak w v3).
+// Dwie tablice siatki na karcie, rezerwowane raz i trzymane między pomiarami (cudaMalloc jest wolne).
+// Wydzielone z v3, żeby v4 i wersje hybrydowe nie kopiowały tego kodu.
 
 #include <cstdio>
 #include <cstdlib>

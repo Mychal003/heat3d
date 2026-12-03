@@ -1,40 +1,17 @@
 #pragma once
-// [v6] Protokół kroku hybrydy z wymianą w tle – kolejność operacji i zależności między nimi.
+// Protokół kroku v6, czyli kolejność operacji i zależności między kartą a procesorem.
+// Plik bez CUDA: ten sam kod steruje kartą w heat_v6 i jest testowany emulatorem (tests/test_v6_protocol.cpp).
 //
-// Plik bez CUDA: szablon `run_steps_v6` dostaje „backend” z operacjami na karcie (kernel, kopie,
-// zdarzenia, strumienie). Na karcie backendem jest CudaBackendV6 (v6_overlap.cu); w teście bez karty –
-// emulator strumieni z losowymi opóźnieniami. Dzięki temu na CPU testujemy DOKŁADNIE ten kod, który
-// steruje kartą – a w v6 największym ryzykiem są właśnie zależności (wyścigi danych).
-//
-// Podział jak w v5 (hybrid_split.hpp): GPU [1, zc), CPU [zc, n−1).
-//   warstwa brzegowa GPU:  gb = zc−1   (potrzebna CPU)
-//   warstwa brzegowa CPU:  cb = zc     (potrzebna GPU)
-//
-// Trzy strumienie CUDA (kolejki operacji wykonywane przez kartę niezależnie od siebie):
-//   G – kernele, D – kopie karta → RAM (D2H), H – kopie RAM → karta (H2D).
-// Zdarzenia (znaczniki w strumieniach) dla kroku s:
-//   B[s] – kernel warstwy gb policzony,  D[s] – warstwa gb dotarła do RAM,  H[s] – warstwa cb dotarła na kartę,
-//   G0/G1, D0, H0 – tylko do pomiaru czasu.
-//
-// Krok s (cur → nxt):
-//   GPU (strumień G):  czekaj na H[s−1] (warstwa cb z CPU) i D[s−2] (*) → kernel gb → B[s] → kernel wnętrza [1, gb)
-//   kopia (D):         czekaj na B[s] → kopia gb karta → RAM → D[s]
-//   CPU:               czekaj na D[s−1] (warstwa gb z GPU) i H[s−2] (*) → policz cb → zleć kopię (H):
-//                      czekaj na B[s−1] (*) → kopia cb RAM → karta → H[s] → CPU liczy wnętrze [cb+1, n−1)
-//   zamiana tablic (wskaźniki) – bez czekania na kartę.
-// (*) zależności „zapis po odczycie”: tablice są dwie i zamieniane co krok, więc w kroku s zapisujemy tę,
-//     którą czytał krok s−1 (albo s−2). Trzeba poczekać, aż poprzedni odczyt się skończy:
-//     D[s−2]: kernel gb kroku s nadpisuje warstwę gb, którą kopia z kroku s−2 czytała na karcie,
-//     H[s−2]: CPU nadpisuje warstwę cb w RAM, którą kopia z kroku s−2 czytała,
-//     B[s−1]: kopia H[s] nadpisuje na karcie warstwę cb, którą czytał kernel gb kroku s−1.
-//     Test mutacyjny (docs/iteracje/v6.md, sekcja 2) pokazał, że te trzy są NADMIAROWE – wynikają pośrednio
-//     z trzech podstawowych (H[s−1] dla G, B[s] dla D, D[s−1] dla CPU), np. kopia H[s] jest zlecana dopiero
-//     po D[s−1], a D[s−1] następuje po B[s−1]. Zostawione jako tanie zabezpieczenie (oczekiwanie na zdarzenie,
-//     które już zaszło, nic nie kosztuje) – na wypadek zmian protokołu w v7 (przesuwanie granicy podziału).
-//
-// Najważniejsze: nikt nie czeka na CAŁY krok drugiego urządzenia. GPU czeka tylko na jedną warstwę z CPU
-// policzoną na POCZĄTKU poprzedniego kroku CPU (więc zwykle już dawno gotową), CPU – na jedną warstwę z GPU
-// policzoną na początku kroku GPU. Kopie idą w tle, gdy oba urządzenia liczą wnętrza.
+// Podział jak w v5: GPU liczy warstwy od 1 do zc-1, CPU od zc do n-2. Warstwa brzegowa GPU to zc-1,
+// warstwa brzegowa CPU to zc. Trzy strumienie CUDA: G (kernele), D (kopie z karty do RAM),
+// H (kopie z RAM na kartę). W kroku s:
+//  - karta liczy najpierw swoją warstwę brzegową, potem wnętrze plastra,
+//  - zaraz po warstwie brzegowej strumień D kopiuje ją do RAM,
+//  - CPU czeka tylko na warstwę z karty z poprzedniego kroku, liczy swoją warstwę brzegową, zleca jej kopię
+//    na kartę (strumień H) i liczy resztę plastra.
+// Kopie idą więc w tle, gdy oba urządzenia liczą wnętrza, a karta czeka tylko na jedną warstwę z CPU
+// z poprzedniego kroku. Trzy dodatkowe oczekiwania (oznaczone (*) w kodzie) chronią przed nadpisaniem danych,
+// które jeszcze są czytane; test pokazał, że wynikają z pozostałych, ale zostały jako zabezpieczenie.
 
 #include <utility>
 

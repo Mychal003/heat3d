@@ -1,6 +1,4 @@
-// [v6] Jedna warstwa z, wątki dzielą wiersze y. Wzór i kolejność działań jak w v0/v2b
-// (wynik identyczny bit w bit). Lokalne kopie parametrów w regionie równoległym – lekcja z v1b
-// (MSVC: bez nich parametry pętli są czytane z pamięci w każdej iteracji, docs/iteracje/v1b.md).
+// Jedna warstwa z policzona przez CPU, wątki dzielą się wierszami y. Lokalne kopie parametrów jak w v1b.
 
 #include "cpu_layer_v6.hpp"
 

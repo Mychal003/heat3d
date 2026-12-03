@@ -1,13 +1,7 @@
-// v0 – wersja sekwencyjna (jeden rdzeń). Wzorzec poprawności dla wszystkich kolejnych wersji.
-//
-// Schemat jawny FTCS (Langtangen [1], rozdz. 3) dla równania ciepła w 3D:
-//
-//   u_nowe[i] = u[i] + r * ( u[x-1] + u[x+1] + u[y-1] + u[y+1] + u[z-1] + u[z+1] - 6*u[i] )
-//
-// gdzie r = alpha * dt / dx^2. Nowa wartość zależy TYLKO od starych wartości,
-// więc używamy dwóch tablic: czytamy z `u`, piszemy do `un`, potem je zamieniamy
-// (Hager & Wellein [2], algorytm Jacobiego). Brzegi nie są nigdy nadpisywane, więc
-// zostają równe 0 w obu tablicach.
+// v0: wersja sekwencyjna na jednym rdzeniu, wzorzec poprawności dla pozostałych wersji.
+// Schemat jawny FTCS: nowa wartość = stara + r * (suma 6 sąsiadów - 6 * stara).
+// Dwie tablice, czytamy ze starej i piszemy do nowej, potem je zamieniamy
+// Brzegów nie liczymy, więc zostają równe 0.
 
 #include <utility>
 
@@ -37,7 +31,7 @@ static SimResult simulate_v0(Grid& u, Grid& tmp, const Params& p) {
         // Zamiana tablic: O(1), zamieniamy tylko wskaźniki wewnątrz std::vector.
         std::swap(u.data, tmp.data);
     }
-    // Po każdej zamianie najnowszy wynik jest w `u` – tak jak wymaga driver.
+    // Po każdej zamianie najnowszy wynik jest w `u`
     SimResult res;
     res.threads = 1;
     return res;

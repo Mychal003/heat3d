@@ -1,9 +1,6 @@
 #pragma once
-// [v7] Operacje na karcie dla protokołu v6 (overlap_v6.hpp) i doboru podziału v7 (balance_v7.hpp).
-// Kopia backendu z v6 (src/v6_overlap/v6_overlap.cu – v6 bez zmian) + operacje potrzebne w v7:
-//   layers_to_host / layers_to_device – przeniesienie warstw przy zmianie podziału,
-//   on_split_change – przypięcie (pinned) pasa wymiany w nowym miejscu,
-//   gpu_time_sum – suma czasów kerneli z ostatniego segmentu (do polityki doboru).
+// Operacje na karcie dla v7: kopia backendu z v6 (v6 bez zmian) plus przenoszenie warstw przy zmianie
+// podziału, przypinanie pasa wymiany w nowym miejscu i suma czasów kerneli z segmentu.
 
 #include <algorithm>
 #include <utility>

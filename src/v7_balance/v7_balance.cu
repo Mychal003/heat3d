@@ -1,18 +1,8 @@
-// v7 – hybryda CPU + GPU z automatycznym doborem podziału
-//
-// BAZA:     v6 (protokół wymiany w tle, src/v6_overlap/overlap_v6.hpp – bez zmian).
-// PROBLEM:  v6 daje +4,6–5,1% względem v4, ale tylko przy właściwym podziale: optimum leży tuż przed ostrą
-//           krawędzią (n = 512: L = 32 → +4,6%, L = 34 → −0,8%; docs/iteracje/v6.md, sekcja 4.3), a położenie
-//           krawędzi zależy od rozmiaru siatki, liczby wątków i komputera. Dobieranie go ręcznie przeglądem
-//           dla każdego przypadku jest niepraktyczne.
-// ZMIANA:   src/v7_balance/balance_v7.hpp – obliczenia segmentami (10–80 kroków), po każdym segmencie
-//           polityka liczy z pomiarów czas na warstwę na GPU i CPU i wybiera podział, przy którym CPU kończy
-//           ~7% wcześniej niż GPU (zapas, nie równowaga – Siklósi i in. [6], v6.md 4.3). Przy zmianie
-//           granicy przenoszone są warstwy między RAM a kartą.
-// PARAMETRY: --cpu-layers L – podział początkowy (domyślnie 6%, jak v6; 0 = samo GPU, bez doboru),
-//           --margin M – zapas CPU (domyślnie 0,07), --threads, --block, --zchunk – jak v6.
-// POPRAWNOŚĆ: jak v6; przenoszenie warstw przetestowane bez karty (tests/test_v7_balance.cpp).
-// WYNIK:    docs/iteracje/v7.md
+// v7: v6 z automatycznym doborem podziału (Siklósi i in. [6]).
+// W v6 zysk był tylko przy dobrze trafionym podziale, a dobre miejsce zależy od rozmiaru siatki,
+// liczby wątków i komputera. v7 samo mierzy czasy obu urządzeń i przesuwa granicę (balance_v7.hpp).
+// Parametry: --cpu-layers (podział startowy), --margin (zapas CPU, domyślnie 0,07), reszta jak w v6.
+// W porównaniu ok. 2% wolniejsze od dobrze dostrojonego v6, ale samo znajduje podział (docs/iteracje/v7.md).
 
 #include <algorithm>
 #include <cmath>

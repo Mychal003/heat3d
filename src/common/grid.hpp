@@ -1,9 +1,6 @@
 #pragma once
-// Siatka 3D przechowywana jako jedna ciągła tablica floatów.
-//
-// Układ w pamięci: x zmienia się najszybciej, potem y, potem z.
-//   indeks(x, y, z) = (z * n + y) * n + x
-// Sąsiedzi punktu i:  i±1 (oś x), i±n (oś y), i±n*n (oś z).
+// Siatka 3D w jednej ciagłej tablicy, x zmienia się najszybciej: indeks = (z*n + y)*n + x.
+// Sąsiedzi punktu i: i±1 (os x), i±n (oś y), i±n*n (oś z).
 
 #include <cstddef>
 #include <vector>
