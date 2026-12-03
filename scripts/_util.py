@@ -1,4 +1,4 @@
-"""Wspólne funkcje dla skryptów: szukanie pliku wykonywalnego danej wersji."""
+"""Wspólne funkcje skryptów: szukanie zbudowanego programu danej wersji w build/bin."""
 from pathlib import Path
 import sys
 

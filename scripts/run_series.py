@@ -1,21 +1,9 @@
-"""Seria pomiarów jednej wersji dla kilku rozmiarów siatki (i opcjonalnie liczby wątków).
+"""Seria pomiarów jednej wersji dla kilku rozmiarów siatki i liczb wątków.
+Wyniki dopisywane do results/<wersja>_<komputer>.csv.
 
-Wyniki dopisywane są do pliku CSV (domyślnie results/<wersja>_<komputer>.csv).
+  python scripts/run_series.py v1 --sizes 512 --threads 1 2 4 8 16
 
-Przykłady:
-  python scripts/run_series.py v0 --sizes 64 128 256 --steps 50 --affinity 1
-  python scripts/run_series.py v1 --sizes 256 --threads 1 2 4 8 16
-  python scripts/run_series.py v4 --sizes 512 --zchunk 16 32 64 128 510
-  python scripts/run_series.py v5 --sizes 512 --cpu-layers 0 8 16 24 32 36 40 48 64
-  python scripts/run_series.py v7 --sizes 512 --margin 0.02 0.05 0.07 0.10 0.15
-
---affinity MASKA (tylko Windows) przypina program do wybranych procesorów logicznych.
-Maska szesnastkowa, bit k = procesor logiczny k. Na i5-13500H (zmierzone, docs/iteracje/v0.md):
-  1     = procesor 0 (rdzeń P)
-  FF    = procesory 0-7  (4 rdzenie P z Hyper-Threading)
-  FF00  = procesory 8-15 (8 rdzeni E)
-  FFFF  = wszystkie
-Maska trafia też do kolumny "machine" w CSV, np. I5-13500H[aff=1].
+--affinity MASKA (tylko Windows) przypina program do wybranych procesorów, np. FF = rdzenie P na i5-13500H.
 """
 import argparse
 import itertools
@@ -60,9 +48,7 @@ for n, b, zc, cl, mg, t in itertools.product(args.sizes, args.block, args.zchunk
         if args.affinity:
             if os.name != "nt":
                 raise SystemExit("--affinity dziala tylko na Windows")
-            # "start /wait /b /affinity" uruchamia program przypiety do podanych procesorow.
-            # Pusty "" to tytul okna – bez niego start uznalby sciezke w cudzyslowie
-            # (nasza ma spacje) za tytul, a nie za program.
+            # Pusty "" to tytuł okna; bez niego start potraktowałby ścieżkę w cudzysłowie jako tytuł.
             cmd = ["cmd", "/c", "start", "", "/wait", "/b", "/affinity", args.affinity] + cmd
         print(">>", " ".join(cmd))
         subprocess.run(cmd, check=True)

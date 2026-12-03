@@ -1,16 +1,12 @@
-"""Uczciwe porównanie kilku wersji: uruchamiane NA ZMIANĘ, w kilku rundach.
+"""Porównanie kilku wersji uruchamianych na zmianę, w kilku rundach.
 
-Po co: szybkość komputera zmienia się między uruchomieniami o kilka procent (temperatura, taktowanie,
-programy w tle – docs/iteracje/v7.md, sekcja 4.2b). Różnice między v4, v6 i v7 są tego samego rzędu (3–5%),
-więc mierzenie każdej wersji osobno, jedna po drugiej, może dać przypadkowy wynik. Tu każda runda uruchamia
-wszystkie wersje po kolei, a kolejność przesuwa się co rundę (żeby żadna wersja nie była zawsze pierwsza).
+Szybkość komputera zmienia się między uruchomieniami o kilka procent, a różnice między v4, v6 i v7
+są podobnego rzędu, więc każda runda uruchamia wszystkie wersje, a kolejność przesuwa się co rundę.
+Miara: same obliczenia (bez transferów na początku i końcu) w ms na krok.
 
-Miara: "same obliczenia" = (mediana czasu − mediana transferów na początku i końcu) / liczba kroków [ms/krok].
-
-Przykład:
   python scripts/compare_versions.py --versions v4 v6 v7 --n 512 --steps 100 --rounds 5
 
-Wyniki: results/porownanie_<komputer>.csv (surowe wiersze z programu) + tabela na ekranie.
+Wyniki: results/porownanie_<komputer>.csv i tabela na ekranie.
 """
 import argparse
 import csv
@@ -35,7 +31,7 @@ csv_path = args.csv or str(ROOT / "results" / f"porownanie_{args.machine}.csv")
 os.makedirs(os.path.dirname(csv_path), exist_ok=True)
 exes = {v: find_exe(v) for v in args.versions}
 
-# Etykieta komputera zawiera numer rundy – po niej odróżniamy wiersze tej serii od starszych w tym samym pliku.
+# Numer rundy w etykiecie odróżnia wiersze tej serii od starszych.
 tag = f"{args.machine}[por]"
 for rnd in range(args.rounds):
     order = args.versions[rnd % len(args.versions):] + args.versions[:rnd % len(args.versions)]
@@ -45,7 +41,7 @@ for rnd in range(args.rounds):
         print(f">> runda {rnd + 1}/{args.rounds}: {v}")
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
 
-# Podsumowanie: tylko wiersze tej serii (etykiety tag0..tag{rounds-1}) i tego n / liczby kroków.
+# Podsumowanie tylko z wierszy tej serii.
 times = {v: [] for v in args.versions}
 with open(csv_path, newline="") as f:
     for row in csv.DictReader(f):

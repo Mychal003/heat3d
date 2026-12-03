@@ -1,10 +1,9 @@
-"""Test zbieżności: czy błąd względem rozwiązania analitycznego maleje jak dx^2.
+"""Test zbieżności: czy błąd względem rozwiązania dokładnego maleje jak dx^2.
 
-Zagęszczamy siatkę dwukrotnie, zachowując ten sam czas fizyczny T.
-Przy stałym r krok czasu dt = r*dx^2, więc liczba kroków rośnie 4 razy.
-Dla schematu drugiego rzędu w przestrzeni stosunek kolejnych błędów powinien wynosić ~4.
+Ta sama symulacja na coraz gęstszych siatkach (17, 33, 65, 129 punktów) przy tym samym czasie fizycznym.
+Przy dwukrotnie gęstszej siatce błąd powinien spaść ok. 4 razy.
 
-Użycie:  python scripts/convergence.py v0
+  python scripts/convergence.py v0
 """
 import re
 import subprocess

@@ -1,16 +1,8 @@
-"""Profilowanie wybranej wersji w Intel VTune (analiza Hotspots) z linii poleceń.
+"""Profil wybranej wersji w Intel VTune (analiza Hotspots), planowany w M4.
 
-Zapisuje do profiling/<wersja>/:
-  - vtune_summary.txt   – podsumowanie (czas, wykorzystanie CPU, najcięższe funkcje)
-  - vtune_hotspots.csv  – czas w poszczególnych funkcjach
-  - vtune_raw/          – surowy wynik (do otwarcia w GUI VTune; nie trafia do gita)
+Wyniki w profiling/<wersja>/: vtune_summary.txt, vtune_hotspots.csv i surowy wynik vtune_raw/ (poza gitem).
 
-Użycie:
   python scripts/profile_vtune.py v0 --n 256 --steps 50
-  python scripts/profile_vtune.py v1 --n 256 --steps 50 --threads 16
-
-Wymaga zainstalowanego Intel VTune Profiler (darmowy). Skrypt szuka vtune.exe w PATH
-i w domyślnych katalogach instalacji oneAPI.
 """
 import argparse
 import glob

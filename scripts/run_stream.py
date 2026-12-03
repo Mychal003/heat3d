@@ -1,11 +1,8 @@
-"""Seria pomiarów przepustowości pamięci (bench_stream) dla różnej liczby wątków i przypięć.
+"""Seria pomiarów przepustowości RAM (bench_stream) dla różnej liczby wątków.
+Wyniki w results/stream_<komputer>.csv.
 
-Użycie (Windows, laptop i5-13500H):
   python scripts/run_stream.py --threads 1 2 4 8 12 16
-  python scripts/run_stream.py --threads 1 2 4 8 --affinity FF      # tylko rdzenie P
-  python scripts/run_stream.py --threads 1 2 4 8 --affinity FF00    # tylko rdzenie E
-
-Wyniki: results/stream_<komputer>.csv
+  python scripts/run_stream.py --threads 1 2 4 8 --affinity FF
 """
 import argparse
 import os
