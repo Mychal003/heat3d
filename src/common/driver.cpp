@@ -148,6 +148,12 @@ int run_main(const char* version, int argc, char** argv, SimFn sim) {
         if (p.zchunk > 0) label += "[bz=" + std::to_string(p.zchunk) + "]";
         // [od v5] liczba warstw CPU w hybrydzie, np. v5[cpu=36]
         if (p.cpu_layers >= 0) label += "[cpu=" + std::to_string(p.cpu_layers) + "]";
+        // [od v7] zapas CPU przy doborze podziału, np. v7[m=0.07]
+        if (p.margin >= 0.0) {
+            char buf[32];
+            std::snprintf(buf, sizeof(buf), "[m=%g]", p.margin);
+            label += buf;
+        }
         f << label << ',' << p.machine << ',' << n << ',' << p.steps << ',' << p.r << ','
           << last.threads << ',' << p.reps << ',' << t_med << ',' << t_min << ','
           << median(transfers) << ',' << t_med / p.steps * 1e3 << ',' << mlups << ',' << gbs
